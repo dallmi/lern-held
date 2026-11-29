@@ -16,15 +16,32 @@ final class LernHeldUITests: XCTestCase {
 
         let subtitle = web.staticTexts["Such dir ein Spiel aus!"]
         XCTAssertTrue(subtitle.waitForExistence(timeout: 30), "Spiele-Menü wurde nicht geladen")
-        attachScreenshot(named: "1-Menü")
 
         let tile = web.buttons.matching(NSPredicate(format: "label CONTAINS 'Zähl-Held'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 10), "Kachel „Zähl-Held“ nicht gefunden")
+        waitUntilHittable(tile)
+        sleep(2)                                   // Ein-Blend-Animation abwarten
+        attachScreenshot(named: "1-Menü")
+
         tile.tap()
 
-        // Im Spiel gibt es einen Zurück-/Home-Knopf; das Menü-Untertitel ist dann ausgeblendet.
-        sleep(3)
+        // Im Spiel: Frage „Wie viele …?“ und der Home-Knopf erscheinen
+        let question = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Wie viele'")).firstMatch
+        XCTAssertTrue(question.waitForExistence(timeout: 15), "Spiel „Zähl-Held“ wurde nicht gestartet")
+        let home = web.buttons["Zurück zum Menü"]
+        XCTAssertTrue(home.waitForExistence(timeout: 5), "Home-Knopf fehlt im Spiel")
+        sleep(2)
         attachScreenshot(named: "2-Zähl-Held")
+
+        // Zurück ins Menü
+        home.tap()
+        waitUntilHittable(tile)
+        attachScreenshot(named: "3-zurück-im-Menü")
+    }
+
+    private func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 20) {
+        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: element)
+        wait(for: [hittable], timeout: timeout)
     }
 
     private func attachScreenshot(named name: String) {

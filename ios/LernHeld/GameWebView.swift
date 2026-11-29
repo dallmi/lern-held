@@ -13,7 +13,6 @@ struct GameWebView: UIViewRepresentable {
         config.websiteDataStore = .default()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.suppressesIncrementalRendering = true          // kein halb gezeichnetes Menü beim Start
 
         let content = config.userContentController
         content.add(WeakMessageHandler(coordinator), name: "lernheld")
