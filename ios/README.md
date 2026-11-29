@@ -70,7 +70,50 @@ Jeder Push, der `ios/` oder `index.html` ändert, baut die App außerdem automat
 GitHub (Workflow „iOS-App“) und testet sie im iPhone-Simulator. Die Screenshots liegen
 dort als Artefakt.
 
-## 5. Kostenlos im App Store veröffentlichen
+## 5. Automatisch zu TestFlight (ohne Mac)
+
+Die GitHub Action „iOS-App“ baut die App, testet sie und lädt sie danach signiert zu
+TestFlight hoch. Das passiert bei jedem Push auf `main`, per Hand unter
+Actions ▸ iOS-App ▸ **Run workflow** oder wenn eine Commit-Nachricht `[testflight]` enthält.
+Die Build-Nummer zählt automatisch hoch.
+
+**Einmalige Einrichtung (ca. 10 Minuten):**
+
+1. **Bundle-ID registrieren:** <https://developer.apple.com/account/resources/identifiers/list>
+   ▸ ＋ ▸ *App IDs* ▸ *App* ▸ Beschreibung „Lern-Held“, *Explicit* `com.dallmi.lernheld`,
+   keine Capabilities ankreuzen ▸ Register.
+2. **App anlegen:** <https://appstoreconnect.apple.com> ▸ Apps ▸ ＋ ▸ *Neue App*:
+   iOS, Name „Lern-Held“ (falls vergeben: „Lern-Held – Kinderspiele“), Sprache Deutsch,
+   Bundle-ID aus Schritt 1, SKU `lernheld`, Zugriff *Voller Zugriff*.
+3. **API-Schlüssel erstellen:** App Store Connect ▸ *Benutzer und Zugriff* ▸ *Integrationen*
+   ▸ *App Store Connect API* ▸ *Team-Schlüssel* ▸ ＋, Name „GitHub TestFlight“,
+   Zugriff **Admin** (nötig, damit Apple die App in der Cloud signieren darf).
+   Die `.p8`-Datei herunterladen. Das geht nur ein einziges Mal, also gut aufbewahren.
+   Notieren: **Schlüssel-ID** (in der Liste) und **Issuer-ID** (über der Liste).
+4. **Team-ID** nachsehen: <https://developer.apple.com/account> ▸ *Mitgliedschaft* (10 Zeichen).
+5. **GitHub-Secrets anlegen:** <https://github.com/dallmi/lern-held/settings/secrets/actions>
+   ▸ *New repository secret*, viermal:
+
+   | Name | Wert |
+   |---|---|
+   | `APPLE_TEAM_ID` | Team-ID aus Schritt 4 |
+   | `APP_STORE_CONNECT_KEY_ID` | Schlüssel-ID aus Schritt 3 |
+   | `APP_STORE_CONNECT_ISSUER_ID` | Issuer-ID aus Schritt 3 |
+   | `APP_STORE_CONNECT_API_KEY` | kompletter Inhalt der `.p8`-Datei (mit Kopf- und Fußzeile) |
+
+**Auf dem iPhone installieren:**
+1. In App Store Connect ▸ Lern-Held ▸ *TestFlight* ▸ *Interne Tests* ▸ ＋ eine Gruppe
+   (z. B. „Familie“) anlegen, dich selbst hinzufügen und *Builds automatisch verteilen*
+   einschalten.
+2. Die App **TestFlight** aus dem App Store laden, mit derselben Apple-ID anmelden und
+   Lern-Held installieren.
+
+Interne Tester (bis zu 100 Personen aus deinem App-Store-Connect-Team) bekommen jeden Build
+sofort und ohne Prüfung durch Apple. Für Familie und Freunde ohne eigenen Team-Zugang gibt es
+unter *Externe Tests* einen öffentlichen Einladungslink. Dafür prüft Apple jeden Build
+kurz (meist unter einem Tag). Ein TestFlight-Build läuft 90 Tage.
+
+## 6. Kostenlos im App Store veröffentlichen
 
 **Einmalig:**
 1. **Apple Developer Program** beitreten: <https://developer.apple.com/programs/>

@@ -65,3 +65,99 @@ jobs:
           name: ios-screenshots
           path: ios/build/screenshots
           if-no-files-found: ignore
+
+  # ------------------------------------------------------------------
+  # Upload zu TestFlight (nur wenn die Tests grün sind).
+  # Läuft bei jedem Push auf main, per Hand („Run workflow“) oder wenn
+  # die Commit-Nachricht „[testflight]“ enthält.
+  # Benötigte Repository-Secrets (Settings ▸ Secrets and variables ▸ Actions):
+  #   APPLE_TEAM_ID                 – 10-stellige Team-ID
+  #   APP_STORE_CONNECT_KEY_ID      – Schlüssel-ID des API-Schlüssels
+  #   APP_STORE_CONNECT_ISSUER_ID   – Issuer-ID (steht über der Schlüsselliste)
+  #   APP_STORE_CONNECT_API_KEY     – kompletter Inhalt der .p8-Datei
+  # ------------------------------------------------------------------
+  testflight:
+    needs: build-and-test
+    if: >-
+      github.event_name != 'pull_request' && (
+        github.ref == 'refs/heads/main' ||
+        github.event_name == 'workflow_dispatch' ||
+        contains(github.event.head_commit.message, '[testflight]'))
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secrets prüfen
+        run: |
+          missing=""
+          for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Fehlende Secrets für TestFlight:$missing (siehe ios/README.md, Abschnitt TestFlight)"
+            exit 1
+          fi
+
+      - name: API-Schlüssel ablegen
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Xcode-Projekt erzeugen (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Archiv bauen (Build ${{ github.run_number }}.${{ github.run_attempt }})
+        run: |
+          set -o pipefail
+          xcodebuild -quiet -project LernHeld.xcodeproj -scheme LernHeld \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/LernHeld.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Signieren (Cloud-Signing) und zu App Store Connect hochladen
+        run: |
+          set -o pipefail
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath build/LernHeld.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "### ✅ Build $BUILD_NUMBER zu TestFlight hochgeladen" >> "$GITHUB_STEP_SUMMARY"
+          echo "Nach ca. 10–20 Minuten Verarbeitung erscheint er in der TestFlight-App." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
