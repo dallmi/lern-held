@@ -1,0 +1,6 @@
+# generiert von XcodeGen (siehe project.yml)
+LernHeld.xcodeproj/
+build/
+DerivedData/
+*.xcresult
+xcuserdata/

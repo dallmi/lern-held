@@ -74,6 +74,10 @@ python3 -m http.server 8000
 
 Die Live-Seite im Browser öffnen → **„Zum Home-Bildschirm hinzufügen"**. Danach startet Lern-Held wie eine normale App und läuft ohne Internet.
 
+## Native iPhone-/iPad-App
+
+Im Ordner [`ios/`](ios/) liegt eine native iOS-App (Swift/SwiftUI), die dieselbe `index.html` mitbringt und um native Sprachausgabe, sicheres Speichern und echtes Vollbild ergänzt. Bauen, aufs iPhone bringen und im App Store veröffentlichen: siehe [`ios/README.md`](ios/README.md).
+
 ## Repo-Inhalt
 
 | Datei | Zweck |
@@ -82,6 +86,8 @@ Die Live-Seite im Browser öffnen → **„Zum Home-Bildschirm hinzufügen"**. D
 | `sw.js` | Service-Worker (cache-first, macht die App offline-fähig) |
 | `manifest.webmanifest` | PWA-Manifest |
 | `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App-Icons |
+| `datenschutz.html` | Datenschutzerklärung (für den App Store) |
+| `ios/` | native iOS-App (Xcode-Projekt via XcodeGen) |
 
 > **Beim Aktualisieren:** Wenn `index.html` geändert wird, muss die `CACHE`-Version in `sw.js` erhöht werden – sonst holen bereits installierte Geräte die neue Fassung nicht.
 
