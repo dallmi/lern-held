@@ -28,13 +28,14 @@ final class LernHeldUITests: XCTestCase {
         // Im Spiel: Frage „Wie viele …?“ und der Home-Knopf erscheinen
         let question = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Wie viele'")).firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 15), "Spiel „Zähl-Held“ wurde nicht gestartet")
-        let home = web.buttons["Zurück zum Menü"]
-        XCTAssertTrue(home.waitForExistence(timeout: 5), "Home-Knopf fehlt im Spiel")
         sleep(2)
         attachScreenshot(named: "2-Zähl-Held")
 
-        // Zurück ins Menü
-        home.tap()
+        // Zurück ins Menü (die Web-App hat mehrere „Zurück zum Menü“-Knöpfe; der sichtbare zählt)
+        let homeButtons = web.buttons.matching(NSPredicate(format: "label == 'Zurück zum Menü'"))
+        let home = homeButtons.allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(home, "Home-Knopf fehlt im Spiel")
+        home?.tap()
         waitUntilHittable(tile)
         attachScreenshot(named: "3-zurück-im-Menü")
     }
