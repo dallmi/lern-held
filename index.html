@@ -88,6 +88,11 @@
   .tile[data-mode="mazexl"]   { background: linear-gradient(135deg,#0b6e4f 0%,#1b9e6a 100%); }
   .tile[data-mode="walk"]     { background: linear-gradient(135deg,#654ea3 0%,#da6cae 100%); }
   .tile[data-mode="search"]   { background: linear-gradient(135deg,#00b4db 0%,#0083b0 100%); }
+  .tile[data-mode="puzzle"]   { background: linear-gradient(135deg,#ff9a3c 0%,#e8452c 100%); }
+  .tile[data-mode="doctor"]   { background: linear-gradient(135deg,#21c4b0 0%,#1478c8 100%); }
+  .tile[data-mode="bake"]     { background: linear-gradient(135deg,#ff7eb3 0%,#c94fd6 100%); }
+  .tile[data-mode="doctor"] .ico { animation-delay: .3s; }
+  .tile[data-mode="bake"] .ico   { animation-delay: .7s; }
   .tile:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,.22); }
   .tile .ico {
     font-size: 10cqw; flex: none; width: 17cqw; height: 17cqw; max-width: 84px; max-height: 84px;
@@ -477,6 +482,110 @@
   .zooset-reveal:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
 
   /* ===================================================================
+     ZIEHEN & ABLEGEN — Puzzle-Held, Tier-Doktor, Back-Held
+     =================================================================== */
+  .dragghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; line-height: 1;
+               display: flex; align-items: center; justify-content: center; will-change: transform;
+               filter: drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
+  .dragghost svg { display: block; width: 100%; height: 100%; }
+  .dragghost.piece { border-radius: 8px; overflow: hidden; background: #fff; }
+  .grab { touch-action: none; cursor: grab; -webkit-user-drag: none; }
+  .pickme { animation: hintpulse .9s ease-in-out 3; }
+  @keyframes hintpulse { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.18); box-shadow: 0 0 0 6px #ffe34d, 0 6px 14px rgba(0,0,0,.25); } }
+
+  /* Puzzle-Held */
+  .puzzlewrap { --bs: min(74cqw, 40cqh); --tf: 1; flex: 1; width: 100%; min-height: 0;
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqh; }
+  .pzboard { position: relative; width: var(--bs); height: var(--bs); flex: none; display: grid;
+             grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr);
+             background: #fff; border-radius: 18px; overflow: hidden;
+             box-shadow: 0 7px 0 rgba(0,0,0,.18), 0 10px 18px rgba(0,0,0,.18); }
+  .pzghost { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .25; filter: grayscale(.5); }
+  .pzcell { position: relative; outline: 2px dashed rgba(0,0,0,.22); outline-offset: -1px; }
+  .pzcell.glow { animation: cellglow .8s ease 2; }
+  @keyframes cellglow { 50% { background: rgba(255,227,77,.7); } }
+  .pzboard.done .pzcell { outline-color: transparent; transition: outline-color .4s; }
+  .pzboard.done { animation: pop .5s ease; }
+  .pztray { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2.2cqw;
+            width: 100%; min-height: calc(var(--bs) / var(--rows) * var(--tf)); }
+  .pzpiece { width: calc(var(--bs) / var(--cols) * var(--tf)); height: calc(var(--bs) / var(--rows) * var(--tf));
+             border-radius: 8px; overflow: hidden; background: #fff; flex: none;
+             box-shadow: 0 4px 0 rgba(0,0,0,.2), 0 6px 10px rgba(0,0,0,.2); }
+  .pzpiece svg, .pzcell svg { display: block; width: 100%; height: 100%; }
+  .pzcell .pzpiece { width: 100%; height: 100%; border-radius: 0; box-shadow: none; animation: pop .35s ease; pointer-events: none; }
+  .pzname { font-size: 7cqw; font-weight: 800; text-shadow: 0 3px 0 rgba(0,0,0,.2); min-height: 1.15em; text-align: center; }
+
+  /* Tier-Doktor */
+  .docwrap { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center;
+             justify-content: space-evenly; gap: 1cqh; }
+  .patient { position: relative; width: min(66cqw, 36cqh); aspect-ratio: 1; border-radius: 50%; flex: none;
+             background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eaf7ff 58%, #cfe9fb 100%);
+             box-shadow: 0 7px 0 rgba(0,0,0,.15), 0 10px 20px rgba(0,0,0,.15);
+             display: flex; align-items: center; justify-content: center; }
+  .patient.heal { animation: jump .6s ease 2; }
+  .pface { font-size: min(42cqw, 23cqh); line-height: 1; }
+  .pbubble { position: absolute; top: -3%; right: -5%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: #fff;
+             display: flex; align-items: center; justify-content: center; font-size: min(10cqw, 5.6cqh);
+             box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+  .pspot { position: absolute; width: 15%; height: 12%; transform: translate(-50%,-50%);
+           border-radius: 52% 44% 58% 40%; background: rgba(110,72,36,.78); transition: opacity .35s, transform .35s; }
+  .pspot.gone { opacity: 0; transform: translate(-50%,-50%) scale(.2); }
+  .pscratch { position: absolute; width: 22%; transform: translate(-50%,-50%) rotate(-14deg); }
+  .pscratch svg { display: block; width: 100%; height: auto; }
+  .pbump { position: absolute; width: 17%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
+           background: radial-gradient(circle at 40% 35%, #ffd0da, #ff7f9c); box-shadow: 0 2px 4px rgba(0,0,0,.25);
+           transition: transform .9s ease, opacity .9s; }
+  .pbump.small { transform: translate(-50%,-50%) scale(.25); opacity: .3; }
+  .pmark { position: absolute; transform: translate(-50%,-50%); font-size: min(13cqw, 7cqh); line-height: 1;
+           pointer-events: none; animation: pop .35s ease; }
+  .pfloat { position: absolute; left: 50%; top: 8%; font-size: min(8cqw, 4.6cqh); font-weight: 800; color: #fff;
+            white-space: nowrap; text-shadow: 0 3px 0 rgba(0,0,0,.3); pointer-events: none;
+            animation: floatup 1.8s ease forwards; z-index: 2; }
+  @keyframes floatup { 0%{ opacity: 0; transform: translate(-50%, 12px); } 20%{ opacity: 1; } 100%{ opacity: 0; transform: translate(-50%, -55px); } }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.6cqw; padding: 0 2cqw; }
+  .tool { width: min(17cqw, 10cqh); height: min(17cqw, 10cqh); max-width: 100px; max-height: 100px; border-radius: 22px;
+          background: #fff; display: flex; align-items: center; justify-content: center; font-size: min(10cqw, 6cqh);
+          box-shadow: 0 5px 0 rgba(0,0,0,.2), 0 8px 14px rgba(0,0,0,.18); }
+
+  /* Back-Held */
+  .bakewrap { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center;
+              justify-content: space-evenly; gap: 1cqh; }
+  .bakescene { display: flex; align-items: flex-end; justify-content: center; gap: 1cqw; width: 100%; }
+  .guest { font-size: min(15cqw, 9cqh); line-height: 1; margin-bottom: 3%; }
+  .guest.happy { animation: jump .6s ease 3; }
+  .cakebox { position: relative; width: min(72cqw, 40cqh); aspect-ratio: 100 / 80; flex: none; }
+  .cakebox > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .topping { position: absolute; transform: translate(-50%,-62%); font-size: min(9cqw, 5cqh); line-height: 1;
+             pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0,0,0,.25)); animation: tdrop .35s ease; }
+  @keyframes tdrop { 0%{ transform: translate(-50%,-190%) scale(1.25); opacity: 0; } 100%{ transform: translate(-50%,-62%); } }
+  .candle { position: absolute; width: 4.4%; height: 24%; transform: translate(-50%,-100%); border-radius: 3px 3px 1px 1px;
+            background: repeating-linear-gradient(150deg, #ffffff 0 5px, #4aa3ff 5px 9px);
+            box-shadow: 0 1px 2px rgba(0,0,0,.3); animation: cdrop .35s ease; }
+  .candle.c2 { background: repeating-linear-gradient(150deg, #ffffff 0 5px, #ff6fb5 5px 9px); }
+  .candle.c3 { background: repeating-linear-gradient(150deg, #ffffff 0 5px, #57b84a 5px 9px); }
+  @keyframes cdrop { 0%{ transform: translate(-50%,-180%); opacity: 0; } 100%{ transform: translate(-50%,-100%); } }
+  .flame { position: absolute; left: 50%; bottom: 100%; width: 190%; aspect-ratio: .62; transform: translateX(-50%);
+           border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; cursor: pointer;
+           background: radial-gradient(circle at 50% 72%, #fff8b8 0%, #ffd23f 42%, #ff8a00 100%);
+           animation: flicker .3s ease-in-out infinite alternate; }
+  .flame.out { display: none; }
+  @keyframes flicker { from { transform: translateX(-50%) scale(1, 1) rotate(-3deg); } to { transform: translateX(-50%) scale(.9, 1.1) rotate(3deg); } }
+  .smoke { position: absolute; left: 50%; bottom: 100%; font-size: min(6cqw, 3.4cqh); pointer-events: none;
+           animation: floatup 1.2s ease forwards; }
+  .bakebar { display: flex; align-items: center; justify-content: center; gap: 5cqw; }
+  .bowl { width: min(24cqw, 13cqh); height: min(24cqw, 13cqh); border-radius: 50%; flex: none;
+          background: radial-gradient(circle at 50% 38%, #ffffff, #e3ebf2);
+          box-shadow: 0 6px 0 rgba(0,0,0,.2), 0 9px 16px rgba(0,0,0,.2);
+          display: flex; align-items: center; justify-content: center; text-align: center;
+          font-size: min(7.5cqw, 4.2cqh); line-height: .95; }
+  .bowl.off { opacity: .35; pointer-events: none; }
+  .bcount { display: flex; flex-wrap: wrap; gap: 1.6cqw; justify-content: center; max-width: 52cqw; }
+  .bpill { width: min(9cqw, 5cqh); height: min(9cqw, 5cqh); border-radius: 50%; border: 3px dashed rgba(255,255,255,.9);
+           display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff;
+           font-size: min(5cqw, 2.8cqh); }
+  .bpill.on { background: #ffcb05; border-style: solid; border-color: #fff; color: #1c3b1a; animation: pop .3s ease; }
+
+  /* ===================================================================
      QUERFORMAT (iPad quer) — nutzt die volle Breite.
      min-height:600px zielt auf Tablets, nicht auf iPhone-Querformat.
      =================================================================== */
@@ -539,6 +648,24 @@
     #reward .ranimal { font-size: 12cqh; }
     #reward .rlabel { font-size: 4cqh; }
 
+    /* Ziehen-Spiele quer: Brett/Patient/Kuchen an die Höhe koppeln, Ablage daneben */
+    .puzzlewrap { --bs: min(36cqw, 60cqh); flex-direction: row; gap: 3cqw; }
+    .pztray { width: auto; max-width: 24cqw; }
+    .pzname { font-size: 5cqh; }
+    .docwrap, .bakewrap { flex-direction: row; justify-content: center; gap: 4cqw; }
+    .toolbar { display: grid; grid-template-columns: repeat(2, auto); gap: 2.2cqh; }
+    .patient { width: min(36cqw, 58cqh); }
+    .pface { font-size: min(24cqw, 38cqh); }
+    .tool { width: 12cqh; height: 12cqh; font-size: 7cqh; }
+    .bakescene { width: auto; }
+    .cakebox { width: min(36cqw, 52cqh); }
+    .guest { font-size: 12cqh; }
+    .bakebar { flex-direction: column; }
+    .bowl { width: 17cqh; height: 17cqh; font-size: 5.4cqh; }
+    .bcount { max-width: 18cqw; }
+    .bpill { width: 6cqh; height: 6cqh; font-size: 3.4cqh; }
+    .topping { font-size: 7cqh; }
+
     .zootitle { font-size: 8cqh; }
     .zoosub { font-size: 4.4cqh; }
     .zoocell { font-size: 12cqh; }
@@ -556,6 +683,18 @@
     <p class="sub">Such dir ein Spiel aus!</p>
     <div class="offline-badge" id="offlineBadge" hidden>✓ Offline-bereit – funktioniert ohne Internet</div>
     <div class="tiles">
+      <button class="tile" data-mode="puzzle">
+        <span class="ico">🖼️</span>
+        <span class="txt"><span class="t1">Puzzle-Held</span><br><span class="t2">Zieh die Teile ins Bild!</span></span>
+      </button>
+      <button class="tile" data-mode="doctor">
+        <span class="ico">🩺</span>
+        <span class="txt"><span class="t1">Tier-Doktor</span><br><span class="t2">Mach die kranken Tiere gesund!</span></span>
+      </button>
+      <button class="tile" data-mode="bake">
+        <span class="ico">🎂</span>
+        <span class="txt"><span class="t1">Back-Held</span><br><span class="t2">Back einen Geburtstagskuchen!</span></span>
+      </button>
       <button class="tile" data-mode="letters">
         <span class="ico">🔤</span>
         <span class="txt"><span class="t1">Buchstaben-Detektiv</span><br><span class="t2">Womit fängt das Tier an?</span></span>
@@ -1853,6 +1992,7 @@ function renderMenuPage(){
 }
 
 function showScreen(name){
+  if (name !== "game"){ gameSeq++; clearDrags(); }   // laufende Timer/Zieh-Vorgänge der Ziehen-Spiele beenden
   if (name === "game") playClockGo(); else playClockStop();   // echte Spielzeit nur im Spiel zählen
   Object.values(el.screens).forEach(s => s.classList.remove("active"));
   el.screens[name].classList.add("active");
@@ -1879,6 +2019,7 @@ let lastSticker = null; // zuletzt gewonnenes Zoo-Tier (für "Zoo ansehen" im Ge
 function startGame(m){
   initAudio();
   cancelRead();
+  gameSeq++; clearDrags(); stepSay = "";
   mode = m; score = 0;
   if (m === "memory"){
     buildStars(MEMORY_PAIRS);
@@ -1921,6 +2062,9 @@ function startGame(m){
   if (m === "maze")     queue = makeMazeRound(ROUND_LENGTH);
   if (m === "mazexl")   queue = makeMazeXLRound(ROUND_LENGTH);
   if (m === "walk")     queue = makeWalkRound(ROUND_LENGTH);
+  if (m === "puzzle")   queue = makePuzzleRound();
+  if (m === "doctor")   queue = makeDoctorRound();
+  if (m === "bake")     queue = makeBakeRound();
   buildStars(queue.length);
   showScreen("game");
   nextQuestion();
@@ -1964,6 +2108,9 @@ function nextQuestion(){
   if (mode === "maze")      renderMaze(current);
   if (mode === "mazexl")    renderMaze(current);
   if (mode === "walk")      renderWalk(current);
+  if (mode === "puzzle")    renderPuzzle(current);
+  if (mode === "doctor")    renderDoctor(current);
+  if (mode === "bake")      renderBake(current);
   setTimeout(askAloud, 350);
 }
 
@@ -1984,6 +2131,7 @@ function askAloud(){
   if (mode === "pattern")   speak("Wie geht es weiter?");
   if (mode === "sounds")    speak(current.sound + "! Welches Tier macht das?");
   if (mode === "reading")   speak("Welches Bild passt zu dem Wort?");
+  if ((mode === "puzzle" || mode === "doctor" || mode === "bake") && stepSay) speak(stepSay);
 }
 
 /* ---------- Buchstaben-Detektiv ---------- */
@@ -3313,6 +3461,517 @@ function paintFinish(){
   setTimeout(() => { confettiBurst(); winRound(); }, 950);
 }
 
+/* ===================================================================
+   ZIEHEN & ABLEGEN — gemeinsamer Baustein für Puzzle-, Doktor- & Back-Held
+   Ein „Geist" folgt dem Finger; beim Loslassen entscheidet drop(), ob er
+   angenommen wird – sonst fliegt er zurück an seinen Platz.
+   =================================================================== */
+let gameSeq = 0;      // ändert sich bei jedem Spielstart/-ende -> alte Timer verfallen
+let stepSay = "";     // aktuelle Ansage der Ziehen-Spiele (für askAloud / Ton wieder an)
+function later(fn, ms){ const t = gameSeq; return setTimeout(() => { if (t === gameSeq) fn(); }, ms); }
+function clearDrags(){ document.querySelectorAll(".dragghost").forEach(g => g.remove()); }
+function rectHas(r, x, y, pad){ pad = pad || 0; return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+/* Ansage sprechen und danach (oder spätestens nach maxMs) genau einmal weitermachen */
+function sayThen(text, fn, maxMs){
+  let done = false;
+  const go = () => { if (done) return; done = true; fn(); };
+  const t = gameSeq;
+  speak(text, () => { if (t === gameSeq) later(go, 450); });
+  later(go, maxMs || 6000);
+}
+
+function makeDraggable(src, opts){
+  src.classList.add("grab");
+  src.addEventListener("pointerdown", (ev) => startDrag(ev, src, opts));
+}
+function startDrag(ev, src, opts){
+  if (ev.button > 0 || (opts.enabled && !opts.enabled())) return;
+  ev.preventDefault();
+  initAudio(); primeSpeech();
+  clearDrags();
+  const r = src.getBoundingClientRect();
+  const size = opts.size ? opts.size() : null;
+  const w = size ? size.w : r.width, h = size ? size.h : r.height;
+  const g = document.createElement("div");
+  g.className = "dragghost" + (opts.cls ? " " + opts.cls : "");
+  g.innerHTML = opts.html ? opts.html() : src.innerHTML;
+  g.style.width = w + "px"; g.style.height = h + "px";
+  g.style.fontSize = opts.fontSize ? opts.fontSize() : getComputedStyle(src).fontSize;
+  document.body.appendChild(g);
+  // Gegenstand sitzt etwas ÜBER dem Finger, damit das Kind sieht, was es trägt
+  const offX = w / 2, offY = opts.lift === false ? h / 2 : h * 0.85;
+  const sx = ev.clientX, sy = ev.clientY;
+  let moved = false;
+  const at = (x, y) => { g.style.transform = `translate(${x - offX}px, ${y - offY}px)`; };
+  const center = (x, y) => [x - offX + w / 2, y - offY + h / 2];
+  at(sx, sy);
+  if (opts.hideSrc) src.style.visibility = "hidden";
+  if (opts.start) opts.start();
+  const move = (e) => {
+    if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) moved = true;
+    at(e.clientX, e.clientY);
+    if (opts.move){ const [cx, cy] = center(e.clientX, e.clientY); opts.move(cx, cy); }
+  };
+  const end = (e) => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", end);
+    window.removeEventListener("pointercancel", end);
+    if (!g.isConnected){ if (opts.hideSrc) src.style.visibility = ""; return; }   // Spiel inzwischen verlassen
+    const [cx, cy] = center(e.clientX, e.clientY);
+    const ok = e.type === "pointerup" && opts.drop ? opts.drop(cx, cy, moved) : false;
+    if (ok){ g.remove(); if (opts.hideSrc) src.style.visibility = ""; return; }
+    const rr = src.getBoundingClientRect();
+    g.style.transition = "transform .28s ease";
+    g.style.transform = `translate(${rr.left + (rr.width - w) / 2}px, ${rr.top + (rr.height - h) / 2}px)`;
+    setTimeout(() => { g.remove(); if (opts.hideSrc) src.style.visibility = ""; }, 290);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+}
+
+/* kleine Geräusche */
+function playBoing(){ tone(260, 0, 0.12, "sine", 0.18); tone(196, 0.1, 0.16, "sine", 0.15); }
+function playPop(){ tone(660, 0, 0.06, "triangle", 0.2); tone(990, 0.05, 0.08, "triangle", 0.16); }
+function playPuff(){ tone(520, 0, 0.07, "sine", 0.14); tone(260, 0.05, 0.12, "sine", 0.1); }
+function playSquish(){ tone(1250 + Math.random()*300, 0, 0.05, "sine", 0.1); }
+function playHeartbeat(){ [0, 0.2, 0.75, 0.95, 1.5, 1.7].forEach((s, i) => tone(i % 2 ? 175 : 210, s, 0.14, "sine", 0.4)); }
+function playBirthday(){   // „Happy Birthday"-Melodie (gemeinfrei), erste zwei Zeilen
+  const beat = 0.3; let t = 0;
+  [[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2]]
+    .forEach(([f, d]) => { tone(f, t, d * beat * 0.92, "triangle", 0.24); t += d * beat; });
+  return t * 1000;
+}
+function cheerMascot(){ el.mascot.classList.remove("cheer"); void el.mascot.offsetWidth; el.mascot.classList.add("cheer"); }
+function floatText(parent, text){
+  const f = document.createElement("div"); f.className = "pfloat"; f.textContent = text;
+  parent.appendChild(f); setTimeout(() => f.remove(), 1900);
+}
+
+/* ===================================================================
+   🖼️ PUZZLE-HELD — Teile ins Bild ziehen (nutzt die Tiere aus „Tiere anmalen")
+   =================================================================== */
+const PUZZLE_GRIDS = [[2,2],[2,2],[3,2],[3,3]];          // [Spalten, Reihen] je Puzzle der Runde
+const FEMININE = ["Schlange","Schildkröte","Giraffe","Eule","Eidechse"];
+function einName(name){ return (FEMININE.indexOf(name) !== -1 ? "eine " : "ein ") + name; }
+function makePuzzleRound(){
+  return shuffle(PAINT_PICTURES).slice(0, PUZZLE_GRIDS.length)
+    .map((pic, i) => ({ pic, cols: PUZZLE_GRIDS[i][0], rows: PUZZLE_GRIDS[i][1] }));
+}
+/* Fertig ausgemaltes Tier vor Himmel & Wiese. Sonne, Wolke und Blumen machen
+   auch die Eck-Teile unterscheidbar. */
+function puzzlePicture(pic){
+  return '<defs><linearGradient id="pzsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#d4efff"/></linearGradient>' +
+         '<linearGradient id="pzgrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd05c"/><stop offset="1" stop-color="#3f9b33"/></linearGradient></defs>' +
+    '<rect width="100" height="100" fill="url(#pzsky)"/><rect y="64" width="100" height="36" fill="url(#pzgrass)"/>' +
+    '<circle cx="13" cy="13" r="8" fill="#ffd23f"/><circle cx="13" cy="13" r="11" fill="#ffd23f" opacity=".3"/>' +
+    '<g fill="#fff"><circle cx="78" cy="13" r="5"/><circle cx="85" cy="11" r="6.5"/><circle cx="92" cy="14" r="4.5"/><rect x="78" y="13" width="14" height="5"/></g>' +
+    '<g><circle cx="9" cy="90" r="3.2" fill="#ff5a7a"/><circle cx="9" cy="90" r="1.3" fill="#ffd23f"/>' +
+    '<circle cx="91" cy="91" r="3.2" fill="#b14aff"/><circle cx="91" cy="91" r="1.3" fill="#fff"/></g>' +
+    pic.regions.map(r => `<path d="${r.d}" fill="${PAINT_COLORS[r.n].c}" stroke="#2b2b2b" stroke-width="1.4" stroke-linejoin="round"/>`).join("") +
+    (pic.details || "");
+}
+function renderPuzzle(item){
+  const { pic, cols, rows } = item;
+  const total = cols * rows;
+  el.ask.innerHTML = `Zieh die Teile ins Bild!<span class="hint">Wer versteckt sich da?</span>`;
+  stepSay = "Wer versteckt sich da? Zieh die Teile an die richtige Stelle!";
+  const inner = puzzlePicture(pic);
+
+  const wrap = document.createElement("div"); wrap.className = "puzzlewrap";
+  wrap.style.setProperty("--cols", cols); wrap.style.setProperty("--rows", rows);
+  wrap.style.setProperty("--tf", total >= 9 ? 0.7 : total >= 6 ? 0.8 : 0.9);
+  const left = document.createElement("div");
+  left.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:1.2cqh";
+  const board = document.createElement("div"); board.className = "pzboard";
+  board.innerHTML = `<svg class="pzghost" viewBox="0 0 100 100">${inner}</svg>`;
+  const cells = [];
+  for (let k = 0; k < total; k++){
+    const c = document.createElement("div"); c.className = "pzcell"; c.dataset.k = k;
+    board.appendChild(c); cells.push(c);
+  }
+  const name = document.createElement("div"); name.className = "pzname";
+  left.appendChild(board); left.appendChild(name);
+  const tray = document.createElement("div"); tray.className = "pztray";
+  wrap.appendChild(left); wrap.appendChild(tray);
+  el.content.appendChild(wrap);
+
+  const pw = 100 / cols, ph = 100 / rows;
+  let placed = 0;
+  shuffle([...Array(total).keys()]).forEach(k => {
+    const i = k % cols, j = Math.floor(k / cols);
+    const piece = document.createElement("div"); piece.className = "pzpiece";
+    // Jedes Teil zeigt nur seinen Ausschnitt des Bildes (eigene viewBox)
+    piece.innerHTML = `<svg viewBox="${i * pw} ${j * ph} ${pw} ${ph}" preserveAspectRatio="none">${inner}</svg>`;
+    tray.appendChild(piece);
+    makeDraggable(piece, {
+      hideSrc: true, cls: "piece", lift: false,
+      size: () => { const r = cells[0].getBoundingClientRect(); return { w: r.width, h: r.height }; },
+      drop: (x, y) => {
+        const target = cells[k], tr = target.getBoundingClientRect();
+        const near = Math.hypot(x - (tr.left + tr.width / 2), y - (tr.top + tr.height / 2)) < Math.max(tr.width, tr.height) * 0.55;
+        if (near){
+          target.appendChild(piece);
+          piece.classList.remove("grab");
+          playPop(); placed++;
+          if (placed === total) puzzleDone();
+          return true;
+        }
+        if (rectHas(board.getBoundingClientRect(), x, y)){    // aufs Bild, aber falsche Stelle
+          playBoing();
+          target.classList.remove("glow"); void target.offsetWidth; target.classList.add("glow");
+        }
+        return false;
+      },
+    });
+  });
+
+  function puzzleDone(){
+    board.classList.add("done");
+    name.textContent = pic.emoji + " " + pic.name + " " + pic.emoji;
+    score++; lightStars(); cheerMascot();
+    playCheer(); confettiBurst();
+    sayThen("Juhu! Das ist " + einName(pic.name) + "!", nextQuestion, 5000);
+  }
+}
+
+/* ===================================================================
+   🩺 TIER-DOKTOR — kranke Tiere mit dem richtigen Werkzeug verarzten
+   =================================================================== */
+const DOC_PATIENTS = [
+  { e:"🦁", n:"Löwe", a:"der" }, { e:"🐻", n:"Bär", a:"der" },   { e:"🐰", n:"Hase", a:"der" },
+  { e:"🐶", n:"Hund", a:"der" }, { e:"🐱", n:"Katze", a:"die" }, { e:"🐘", n:"Elefant", a:"der" },
+  { e:"🐼", n:"Panda", a:"der" }, { e:"🐷", n:"Schwein", a:"das" }, { e:"🦊", n:"Fuchs", a:"der" },
+  { e:"🐯", n:"Tiger", a:"der" }, { e:"🐵", n:"Affe", a:"der" },  { e:"🐨", n:"Koala", a:"der" },
+  { e:"🐮", n:"Kuh", a:"die" },   { e:"🐸", n:"Frosch", a:"der" }, { e:"🐭", n:"Maus", a:"die" },
+];
+const DOC_TOOLS = {
+  sponge:  "🧽", plaster: "🩹", thermo: "🌡️", pill: "💊", stetho: "🩺",
+  ice:     "🧊", tissue:  "🧻", tea:    "🍵", teddy: "🧸", spoon: "🥄",
+};
+function derP(p){ return cap(p.a) + " " + p.n; }               // „Der Löwe"
+function ihmP(p){ return p.a === "die" ? "ihr" : "ihm"; }      // Dativ
+function ihnP(p){ return p.a === "die" ? "sie" : p.a === "das" ? "es" : "ihn"; }
+/* Jeder Fall: Begrüßung + 3 Schritte. kind "rub" = mit dem Schwamm über die Flecken reiben. */
+const DOC_CASES = [
+  { icon:"🤕", look:["dirt","scratch"], intro: p => `Oh nein! ${derP(p)} ist hingefallen.`,
+    steps:[
+      { tool:"sponge", kind:"rub", say: p => `Mach die Schmutz-Flecken mit dem Schwamm weg!`, ok:"Schön sauber!" },
+      { tool:"plaster", at:[66,66], say: p => `Jetzt kommt ein Pflaster auf die Wunde!`, ok:"Das Pflaster hält!" },
+      { tool:"teddy", at:[28,74], say: p => `Zum Trösten: Gib ${ihmP(p)} das Kuscheltier!`, ok:"Hab dich lieb!" },
+    ] },
+  { icon:"🤒", look:[], intro: p => `${derP(p)} ist ganz heiß. Vielleicht Fieber?`,
+    steps:[
+      { tool:"thermo", fx:"temp", say: p => `Miss das Fieber mit dem Thermometer!`, ok:"39 Grad – Fieber!" },
+      { tool:"pill", fx:"yum", say: p => `Gib ${ihmP(p)} die Medizin!`, ok:"Mmmh!" },
+      { tool:"ice", at:[50,22], say: p => `Leg ${ihmP(p)} den Kühl-Pack auf die Stirn!`, ok:"Ahh, schön kühl!" },
+    ] },
+  { icon:"🤧", look:[], intro: p => `Hatschi! ${derP(p)} hat Schnupfen.`,
+    steps:[
+      { tool:"tissue", fx:"blow", say: p => `Putz ${ihmP(p)} die Nase mit dem Taschentuch!`, ok:"Tröööt! Viel besser." },
+      { tool:"stetho", fx:"heart", say: p => `Hör mit dem Stethoskop, ob das Herz gesund ist!`, ok:"Bumm-bumm, bumm-bumm. Alles gut!" },
+      { tool:"tea", fx:"yum", say: p => `Ein warmer Tee hilft. Gib ${ihmP(p)} den Tee!`, ok:"Mmmh, schön warm!" },
+    ] },
+  { icon:"😣", look:[], intro: p => `${derP(p)} hat Bauchweh.`,
+    steps:[
+      { tool:"stetho", fx:"heart", say: p => `Hör mit dem Stethoskop den Bauch ab!`, ok:"Blubb, blubb. Aha!" },
+      { tool:"spoon", fx:"yum", say: p => `Gib ${ihmP(p)} einen Löffel Medizin!`, ok:"Mmmh, lecker!" },
+      { tool:"teddy", at:[28,74], say: p => `Und zum Kuscheln das Kuscheltier!`, ok:"Hab dich lieb!" },
+    ] },
+  { icon:"🤕", look:["bump"], intro: p => `Bumm! ${derP(p)} hat sich den Kopf gestoßen. Eine dicke Beule!`,
+    steps:[
+      { tool:"ice", fx:"bump", at:[50,22], say: p => `Kühl die Beule mit dem Kühl-Pack!`, ok:"Die Beule wird kleiner!" },
+      { tool:"plaster", at:[50,22], say: p => `Jetzt noch ein Pflaster drauf!`, ok:"Prima!" },
+      { tool:"tea", fx:"yum", say: p => `Und zum Schluss einen warmen Tee!`, ok:"Mmmh!" },
+    ] },
+];
+function makeDoctorRound(){
+  const pats = shuffle(DOC_PATIENTS);
+  return shuffle(DOC_CASES).slice(0, 3).map((c, i) => ({ c, p: pats[i] }));
+}
+function renderDoctor(item){
+  const { c, p } = item;
+  const wrap = document.createElement("div"); wrap.className = "docwrap";
+  const pat = document.createElement("div"); pat.className = "patient";
+  pat.innerHTML = `<span class="pface">${p.e}</span><span class="pbubble">${c.icon}</span>`;
+  const spots = [];
+  if (c.look.indexOf("dirt") !== -1){
+    [[33,40],[64,38],[38,66],[58,58],[50,80]].forEach(([x, y]) => {
+      const s = document.createElement("span"); s.className = "pspot";
+      s.style.left = x + "%"; s.style.top = y + "%";
+      s.style.transform = `translate(-50%,-50%) rotate(${randInt(0, 90)}deg)`;
+      pat.appendChild(s); spots.push(s);
+    });
+  }
+  if (c.look.indexOf("scratch") !== -1){
+    const s = document.createElement("span"); s.className = "pscratch";
+    s.style.left = "66%"; s.style.top = "66%";
+    s.innerHTML = '<svg viewBox="0 0 40 16"><path d="M2 9 L8 3 L14 12 L20 4 L26 12 L32 3 L38 9" fill="none" stroke="#e53935" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    pat.appendChild(s);
+  }
+  let bump = null;
+  if (c.look.indexOf("bump") !== -1){
+    bump = document.createElement("span"); bump.className = "pbump";
+    bump.style.left = "50%"; bump.style.top = "20%";
+    pat.appendChild(bump);
+  }
+  wrap.appendChild(pat);
+
+  // Werkzeugkasten: alle Werkzeuge des Falls + Ablenker, feste Plätze für die ganze Behandlung
+  const need = [...new Set(c.steps.map(s => s.tool))];
+  const others = shuffle(Object.keys(DOC_TOOLS).filter(t => need.indexOf(t) === -1)).slice(0, 5 - need.length);
+  const bar = document.createElement("div"); bar.className = "toolbar";
+  const toolEls = {};
+  let stepIdx = 0, busy = true, hintTimer = null;
+  shuffle(need.concat(others)).forEach(t => {
+    const b = document.createElement("div"); b.className = "tool"; b.textContent = DOC_TOOLS[t];
+    toolEls[t] = b; bar.appendChild(b);
+    makeDraggable(b, {
+      enabled: () => !busy,
+      start: () => clearTimeout(hintTimer),
+      move: (x, y) => {           // Schwamm: Flecken wegreiben
+        const st = c.steps[stepIdx];
+        if (busy || !st || st.kind !== "rub" || t !== "sponge") return;
+        spots.forEach(s => {
+          if (s.classList.contains("gone")) return;
+          if (rectHas(s.getBoundingClientRect(), x, y, 18)){
+            s.classList.add("gone"); playSquish();
+            if (spots.every(q => q.classList.contains("gone"))) stepDone();
+          }
+        });
+      },
+      drop: (x, y) => {
+        const st = c.steps[stepIdx];
+        if (busy || !st || st.kind === "rub") return false;
+        if (!rectHas(pat.getBoundingClientRect(), x, y, 12)) return false;
+        if (t !== st.tool){
+          playBoing();
+          speak("Hmm, das brauchen wir jetzt nicht. " + st.say(p));
+          hint();
+          return false;
+        }
+        applyTool(st); stepDone();
+        return true;
+      },
+    });
+  });
+  wrap.appendChild(bar);
+  el.content.appendChild(wrap);
+
+  function hint(){
+    const st = c.steps[stepIdx]; if (!st) return;
+    const b = toolEls[st.tool];
+    b.classList.remove("pickme"); void b.offsetWidth; b.classList.add("pickme");
+  }
+  function mark(emoji, at){
+    const m = document.createElement("span"); m.className = "pmark"; m.textContent = emoji;
+    m.style.left = at[0] + "%"; m.style.top = at[1] + "%";
+    pat.appendChild(m); return m;
+  }
+  function applyTool(st){
+    if (st.tool === "plaster"){ const m = mark("🩹", st.at); m.style.transform = "translate(-50%,-50%) rotate(-25deg)"; }
+    if (st.tool === "teddy") mark("🧸", st.at);
+    if (st.tool === "ice"){ const m = mark("🧊", st.at); setTimeout(() => m.remove(), 1500); }
+    if (st.tool === "tissue"){ const m = mark("🧻", [50, 58]); setTimeout(() => m.remove(), 1200); }
+    if (st.fx === "temp") floatText(pat, "🌡️ 39°");
+    if (st.fx === "yum")  floatText(pat, "😋 Mmmh!");
+    if (st.fx === "blow") floatText(pat, "💨 Tröööt!");
+    if (st.fx === "heart"){ playHeartbeat(); floatText(pat, "❤️ bumm-bumm"); }
+    if (st.fx === "bump" && bump) bump.classList.add("small");
+    if (st.fx !== "heart") playPop();
+  }
+  function showStep(first){
+    const st = c.steps[stepIdx];
+    busy = false;
+    el.ask.innerHTML = `<span class="askemoji">${DOC_TOOLS[st.tool]}</span> ${st.say(p)}`;
+    stepSay = (first ? c.intro(p) + " " : "") + st.say(p);
+    if (!first) speak(stepSay);
+    clearTimeout(hintTimer);
+    hintTimer = later(hint, 9000);   // nach einer Weile zeigt das richtige Werkzeug, dass es dran ist
+  }
+  function stepDone(){
+    busy = true; clearTimeout(hintTimer);
+    const st = c.steps[stepIdx++];
+    if (stepIdx < c.steps.length){ sayThen(st.ok, () => showStep(false), 4500); return; }
+    // geheilt!
+    pat.querySelector(".pbubble").textContent = "😊";
+    pat.classList.add("heal");
+    score++; lightStars(); cheerMascot(); playCheer(); confettiBurst();
+    floatText(pat, "❤️ ❤️ ❤️");
+    el.ask.innerHTML = `Gesund! <span class="askemoji">🎉</span>`;
+    sayThen(st.ok + " Hurra! " + derP(p) + " ist wieder gesund. Danke, Doktor!", nextQuestion, 8000);
+  }
+  showStep(true);
+}
+
+/* ===================================================================
+   🎂 BACK-HELD — Geburtstagskuchen: Belag zählen, Kerzen, auspusten
+   =================================================================== */
+const BAKE_GUESTS = [
+  { e:"🐻", n:"Bär", a:"der" }, { e:"🐰", n:"Hase", a:"der" }, { e:"🦊", n:"Fuchs", a:"der" },
+  { e:"🐼", n:"Panda", a:"der" }, { e:"🐸", n:"Frosch", a:"der" }, { e:"🐵", n:"Affe", a:"der" },
+  { e:"🐧", n:"Pinguin", a:"der" }, { e:"🦁", n:"Löwe", a:"der" }, { e:"🐨", n:"Koala", a:"der" },
+  { e:"🐱", n:"Katze", a:"die" }, { e:"🐭", n:"Maus", a:"die" }, { e:"🦄", n:"Einhorn", a:"das" },
+];
+const BAKE_TOPPINGS = [
+  { e:"🍓", s:"Erdbeere", p:"Erdbeeren" }, { e:"🍒", s:"Kirsche", p:"Kirschen" },
+  { e:"🫐", s:"Heidelbeere", p:"Heidelbeeren" }, { e:"🍬", s:"Bonbon", p:"Bonbons" },
+  { e:"🍫", s:"Schoko-Stück", p:"Schoko-Stücke" }, { e:"🥝", s:"Kiwi", p:"Kiwis" },
+  { e:"🍊", s:"Orange", p:"Orangen" }, { e:"⭐", s:"Zucker-Stern", p:"Zucker-Sterne" },
+];
+const CAKE_FLAVORS = [
+  { base:"#f7b6c8", cream:"#fff1f6", drip:"#ff8fb3", band:"#fff1f6" },   // Erdbeer
+  { base:"#8b5a3c", cream:"#f6e6d6", drip:"#5a3522", band:"#f6e6d6" },   // Schoko
+  { base:"#f6d68a", cream:"#fffaf0", drip:"#ffcc3d", band:"#ff9fb8" },   // Vanille
+];
+/* Plätze auf der Kuchen-Oberfläche (SVG-Einheiten, viewBox 100×80) */
+const TOP_SPOTS = [[50,35],[32,33],[68,33],[41,28.5],[59,28.5],[24,29.5],[76,29.5]];
+function candleSpots(n){ const xs = []; for (let i = 0; i < n; i++) xs.push(n === 1 ? 50 : 30 + i * (40 / (n - 1))); return xs; }
+function cakeSVG(f){
+  const curve = (x) => 30 + 10 * Math.sqrt(Math.max(0, 1 - Math.pow((x - 50) / 35, 2)));
+  let drip = "M15,30 A35,10 0 0 0 85,30 L85," + (curve(85) + 3).toFixed(1);
+  for (let x = 85; x > 15; x -= 7){
+    const x1 = Math.max(15, x - 7), mid = (x + x1) / 2;
+    const deep = ((x / 7) | 0) % 2 ? 9 : 4;
+    drip += ` Q${mid.toFixed(1)},${(curve(mid) + 3 + deep).toFixed(1)} ${x1.toFixed(1)},${(curve(x1) + 3).toFixed(1)}`;
+  }
+  drip += " Z";
+  return `<svg viewBox="0 0 100 80">
+    <ellipse cx="50" cy="72" rx="47" ry="7" fill="#d9e3ec"/><ellipse cx="50" cy="70.5" rx="43" ry="5.5" fill="#fff"/>
+    <path d="M15,30 V66 A35,8 0 0 0 85,66 V30 Z" fill="${f.base}"/>
+    <path d="M15,48 A35,8 0 0 0 85,48 V53 A35,8 0 0 1 15,53 Z" fill="${f.band}"/>
+    <path d="${drip}" fill="${f.drip}"/>
+    <ellipse cx="50" cy="30" rx="35" ry="10" fill="${f.cream}"/>
+  </svg>`;
+}
+function makeBakeRound(){
+  const guests = shuffle(BAKE_GUESTS), tops = shuffle(BAKE_TOPPINGS), flavors = shuffle(CAKE_FLAVORS);
+  return [0, 1, 2].map(k => ({
+    guest: guests[k], top: tops[k], flavor: flavors[k],
+    count: randInt(2 + k, 3 + k),        // 2–3, dann 3–4, dann 4–5 Stück Belag
+    age: randInt(2, 6),                  // so viele Kerzen
+  }));
+}
+function renderBake(item){
+  const { guest, top, flavor, count, age } = item;
+  const lieb = guest.a === "die" ? "liebe" : guest.a === "das" ? "liebes" : "lieber";
+  const wrap = document.createElement("div"); wrap.className = "bakewrap";
+  const scene = document.createElement("div"); scene.className = "bakescene";
+  const g = document.createElement("span"); g.className = "guest"; g.textContent = guest.e;
+  const box = document.createElement("div"); box.className = "cakebox"; box.innerHTML = cakeSVG(flavor);
+  scene.appendChild(g); scene.appendChild(box);
+  const barRow = document.createElement("div"); barRow.className = "bakebar";
+  const bowl = document.createElement("div"); bowl.className = "bowl";
+  const pills = document.createElement("div"); pills.className = "bcount";
+  barRow.appendChild(bowl); barRow.appendChild(pills);
+  wrap.appendChild(scene); wrap.appendChild(barRow);
+  el.content.appendChild(wrap);
+
+  let phase = "top", have = 0, target = count, busy = false;
+  const put = (cls, x, y, html) => {
+    const d = document.createElement("span"); d.className = cls; d.innerHTML = html;
+    d.style.left = x + "%"; d.style.top = (y / 80 * 100) + "%"; d.style.zIndex = Math.round(y * 10);
+    box.appendChild(d); return d;
+  };
+  function setPills(n){
+    pills.innerHTML = "";
+    for (let i = 0; i < n; i++){ const s = document.createElement("span"); s.className = "bpill"; pills.appendChild(s); }
+  }
+  function setPhase(ph){
+    phase = ph; have = 0; busy = false;
+    if (ph === "top"){
+      target = count;
+      bowl.innerHTML = `${top.e}${top.e}<br>${top.e}`;
+      setPills(count);
+      el.ask.innerHTML = `Leg <b>${count}</b> ${top.p} auf den Kuchen!`;
+      stepSay = `${derP(guest)} hat heute Geburtstag! Wir backen einen Kuchen. Leg ${count} ${top.p} auf den Kuchen!`;
+    } else if (ph === "candles"){
+      target = age;
+      bowl.innerHTML = "🕯️🕯️<br>🕯️";
+      bowl.classList.remove("off");
+      setPills(age);
+      el.ask.innerHTML = `${guest.e} wird <b>${age}</b>! Steck ${age} Kerzen auf den Kuchen!`;
+      stepSay = `${derP(guest)} wird ${age} Jahre alt! Steck ${age} Kerzen auf den Kuchen!`;
+      speak(stepSay);
+    } else if (ph === "blow"){
+      bowl.classList.add("off");
+      el.ask.innerHTML = `Puste die Kerzen aus! <span class="hint">Tippe auf jede Flamme</span>`;
+      stepSay = "Jetzt puste die Kerzen aus! Tippe auf jede Flamme.";
+      speak(stepSay);
+    }
+  }
+  function addOne(){
+    if (busy || phase === "blow" || have >= target) return false;
+    have++;
+    if (phase === "top"){
+      const [x, y] = TOP_SPOTS[(have - 1) % TOP_SPOTS.length];
+      put("topping", x, y, top.e);
+    } else {
+      const x = candleSpots(age)[have - 1];
+      put("candle c" + (1 + have % 3), x, 27, '<span class="flame"></span>');
+    }
+    pills.children[have - 1].classList.add("on");
+    pills.children[have - 1].textContent = have;
+    playPop(); speak(String(have));
+    if (have === target){
+      busy = true; bowl.classList.add("off");
+      const what = phase === "top" ? `${target} ${top.p}` : `${target} Kerzen`;
+      later(() => sayThen(`Genau ${what}! Super gezählt!`, () => setPhase(phase === "top" ? "candles" : "blow"), 4500), 700);
+    }
+    return true;
+  }
+  let out = 0;
+  /* Tipp irgendwo auf den Kuchen: die nächstgelegene brennende Flamme geht aus
+     (große, nicht überlappende Tipp-Fläche – auch für kleine Finger) */
+  box.addEventListener("click", (e) => {
+    if (phase !== "blow") return;
+    const lim = box.getBoundingClientRect().width * 0.3;
+    let best = null, bestD = Infinity;
+    box.querySelectorAll(".flame:not(.out)").forEach(f => {
+      const r = f.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (d < bestD){ bestD = d; best = f; }
+    });
+    if (best && bestD < lim) blowOut(best.parentElement, best);
+  });
+  function blowOut(cdl, flame){
+    if (phase !== "blow" || flame.classList.contains("out")) return;
+    flame.classList.add("out");
+    const sm = document.createElement("span"); sm.className = "smoke"; sm.textContent = "💨";
+    cdl.appendChild(sm); setTimeout(() => sm.remove(), 1300);
+    playPuff(); out++;
+    if (out === age){
+      phase = "done";
+      score++; lightStars(); cheerMascot(); confettiBurst();
+      g.classList.add("happy");
+      el.ask.innerHTML = `Alles Gute, ${guest.n}! 🎉`;
+      const ms = playBirthday();
+      later(() => {
+        confettiBurst();
+        sayThen(`Hurra! Alles Gute zum Geburtstag, ${lieb} ${guest.n}! Mmmh, lecker Kuchen!`, nextQuestion, 7000);
+      }, ms + 200);
+    } else {
+      speak(String(out));
+    }
+  }
+  makeDraggable(bowl, {
+    enabled: () => !busy && phase !== "blow" && have < target,
+    html: () => phase === "top" ? top.e : '<span class="candle" style="position:static;transform:none;width:22%;height:100%;animation:none"></span>',
+    size: () => {
+      const s = Math.min(70, box.getBoundingClientRect().width * (phase === "top" ? 0.16 : 0.2));
+      return { w: s, h: s };
+    },
+    fontSize: () => (box.getBoundingClientRect().width * 0.13) + "px",
+    // ziehen ODER einfach antippen (für die Kleinsten): beides legt ein Stück auf den Kuchen
+    drop: (x, y, moved) => {
+      if (!moved) return addOne();
+      if (rectHas(box.getBoundingClientRect(), x, y, 16)) return addOne();
+      return false;
+    },
+  });
+  setPhase("top");
+}
+
 /* ---------- Farben & Formen (Englisch) ---------- */
 function renderShapes(item){
   let opts;
@@ -3790,6 +4449,7 @@ const STAT_GAMES = [
   ["wordtrace","✍️ Wörter"],["reading","📖 Lesen"],["flags","🏳️ Flaggen"],["capitals","🗺️ Hauptstädte"],
   ["english","🇬🇧 Englisch"],["swedish","🇸🇪 Schwedisch"],["shapes","🔶 Farben/Formen"],["sounds","🔊 Geräusche"],["memory","🃏 Memory"],
   ["maze","🌀 Labyrinth"],["mazexl","🧭 Großes Labyrinth"],["walk","🕹️ Irrgarten"],["search","🔍 Suchen"],
+  ["puzzle","🖼️ Puzzle"],["doctor","🩺 Tier-Doktor"],["bake","🎂 Backen"],
 ];
 
 let alarmFired = false;
@@ -3936,6 +4596,9 @@ function winRound(){
               : mode === "mazexl" ? "Labyrinth-Profi"
               : mode === "walk" ? "Irrgarten-Held"
               : mode === "search" ? "Such-Held"
+              : mode === "puzzle" ? "Puzzle-Held"
+              : mode === "doctor" ? "Tier-Doktor"
+              : mode === "bake" ? "Back-Held"
               : "Lern-Held";
   el.winText.innerHTML = `Super gemacht!<br>Du bist ein<br>${title}! 🌟`;
   statRound(mode, score);   // Eltern-Statistik: Runde + Sterne

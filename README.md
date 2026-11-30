@@ -44,6 +44,11 @@ Ursprünglich gebaut für meinen 4-jährigen Sohn.
 - 🎨 **Tiere anmalen** – Malen nach Zahlen mit Dschungel-Tieren
 - 🔍 **Such-Held** – „Find it in English!" – das gesuchte Bild im Wimmelbild antippen
 
+**Ziehen & Spielen** (neu)
+- 🖼️ **Puzzle-Held** – Tier-Bilder aus 4, 6 und 9 Teilen mit dem Finger zusammensetzen
+- 🩺 **Tier-Doktor** – kranke Tiere mit Schwamm, Pflaster, Thermometer & Co. verarzten
+- 🎂 **Back-Held** – Geburtstagskuchen backen: Belag zählen, Kerzen stecken, auspusten
+
 **Labyrinthe & Geschick**
 - 🌀 **Labyrinth-Held** – das Tier mit dem Finger durchs Labyrinth zum Futter führen
 - 🧭 **Großes Labyrinth** – gleiche Steuerung, aber deutlich größere, verschlungenere Gitter (4–8 Felder)
