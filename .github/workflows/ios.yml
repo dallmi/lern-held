@@ -98,17 +98,22 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Secrets prüfen
+        id: secrets
         run: |
           missing=""
           for v in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY; do
             [ -n "${!v}" ] || missing="$missing $v"
           done
           if [ -n "$missing" ]; then
-            echo "::error::Fehlende Secrets für TestFlight:$missing (siehe ios/README.md, Abschnitt TestFlight)"
-            exit 1
+            # Ohne Secrets kein Upload – aber auch kein roter Lauf (Upload geht dann per Xcode am Mac)
+            echo "::warning::TestFlight-Upload übersprungen, fehlende Secrets:$missing (siehe ios/README.md, Abschnitt 5)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: API-Schlüssel ablegen
+        if: steps.secrets.outputs.ready == 'true'
         run: |
           KEY_PATH="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
           printf '%s\n' "$ASC_KEY" > "$KEY_PATH"
@@ -116,11 +121,13 @@ jobs:
           echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
 
       - name: Xcode-Projekt erzeugen (XcodeGen)
+        if: steps.secrets.outputs.ready == 'true'
         run: |
           brew install xcodegen
           xcodegen generate
 
       - name: Archiv bauen (Build ${{ github.run_number }}.${{ github.run_attempt }})
+        if: steps.secrets.outputs.ready == 'true'
         run: |
           set -o pipefail
           xcodebuild -quiet -project LernHeld.xcodeproj -scheme LernHeld \
@@ -131,6 +138,7 @@ jobs:
             archive
 
       - name: Signieren (Cloud-Signing) und zu App Store Connect hochladen
+        if: steps.secrets.outputs.ready == 'true'
         run: |
           set -o pipefail
           cat > build/ExportOptions.plist <<PLIST
