@@ -91,6 +91,10 @@
   .tile[data-mode="puzzle"]   { background: linear-gradient(135deg,#ff9a3c 0%,#e8452c 100%); }
   .tile[data-mode="doctor"]   { background: linear-gradient(135deg,#21c4b0 0%,#1478c8 100%); }
   .tile[data-mode="bake"]     { background: linear-gradient(135deg,#ff7eb3 0%,#c94fd6 100%); }
+  .tile[data-mode="shadow"]   { background: linear-gradient(135deg,#6a7fa8 0%,#2c3a5c 100%); }
+  .tile[data-mode="sort"]     { background: linear-gradient(135deg,#f2a654 0%,#b8692a 100%); }
+  .tile[data-mode="shadow"] .ico { animation-delay: 1.1s; }
+  .tile[data-mode="sort"] .ico   { animation-delay: 1.5s; }
   .tile[data-mode="doctor"] .ico { animation-delay: .3s; }
   .tile[data-mode="bake"] .ico   { animation-delay: .7s; }
   .tile:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,.22); }
@@ -585,6 +589,45 @@
            font-size: min(5cqw, 2.8cqh); }
   .bpill.on { background: #ffcb05; border-style: solid; border-color: #fff; color: #1c3b1a; animation: pop .3s ease; }
 
+  /* Schatten-Held */
+  .shwrap { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: space-evenly; gap: 1.5cqh; }
+  .shboard { display: flex; flex-wrap: wrap; justify-content: center; gap: 3cqw; padding: 2cqh 3cqw; max-width: 94cqw;
+             background: rgba(255,255,255,.3); border-radius: 24px; }
+  .shslot { width: min(30cqw, 16cqh); height: min(30cqw, 16cqh); border-radius: 22px; flex: none;
+            background: rgba(255,255,255,.6); border: 3px dashed rgba(0,0,0,.18);
+            display: flex; align-items: center; justify-content: center; transition: background .3s, border-color .3s; }
+  .shsil { font-size: min(20cqw, 11cqh); line-height: 1; filter: brightness(0); opacity: .6;
+           transition: filter .5s ease, opacity .5s ease; pointer-events: none; }
+  .shslot.done { background: #fff; border-style: solid; border-color: #ffe34d; animation: pop .4s ease; }
+  .shslot.done .shsil { filter: none; opacity: 1; }
+  .shslot.glow { animation: cellglow .8s ease 2; }
+  .shtray { display: flex; flex-wrap: wrap; justify-content: center; gap: 3.5cqw; min-height: min(22cqw, 12cqh); }
+  .shitem { font-size: min(16cqw, 9cqh); width: 1.35em; height: 1.35em; border-radius: 50%; background: #fff; line-height: 1;
+            display: flex; align-items: center; justify-content: center; flex: none;
+            box-shadow: 0 5px 0 rgba(0,0,0,.2), 0 8px 14px rgba(0,0,0,.18); }
+
+  /* Sortier-Held */
+  .sortwrap { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center;
+              justify-content: space-between; gap: 1.5cqh; padding-bottom: 1cqh; }
+  .sitems { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3cqw; max-width: 92cqw; }
+  .sitem { font-size: min(12cqw, 7cqh); width: 1.4em; height: 1.4em; border-radius: 50%; background: #fff; line-height: 1;
+           display: flex; align-items: center; justify-content: center; flex: none;
+           box-shadow: 0 5px 0 rgba(0,0,0,.2), 0 8px 14px rgba(0,0,0,.18); }
+  .sbaskets { display: flex; gap: 4cqw; width: 100%; justify-content: center; padding: 0 3cqw; }
+  .sbasket { flex: 1; max-width: 46cqw; min-height: min(34cqw, 22cqh); border-radius: 16px 16px 30px 30px;
+             border: 4px solid #fff; display: flex; flex-direction: column; align-items: center; gap: .8cqh;
+             padding: 1cqh 1.5cqw 1.5cqh; box-shadow: 0 7px 0 rgba(0,0,0,.2), 0 10px 18px rgba(0,0,0,.2);
+             background: repeating-linear-gradient(0deg, #c98a4b 0 8px, #b87a3d 8px 16px); }
+  .sbasket.happy { animation: pop .4s ease; }
+  .sbasket.no { animation: shake .4s ease; }
+  .sblabel { font-size: min(6cqw, 3.6cqh); font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3);
+             white-space: nowrap; }
+  .sblabel .sbicon { font-size: 1.3em; vertical-align: middle; }
+  .sbitems { display: flex; flex-wrap: wrap; justify-content: center; gap: 1cqw; font-size: min(8cqw, 4.6cqh); line-height: 1; }
+  .sbitems span { animation: tdropin .35s ease; }
+  @keyframes tdropin { 0%{ transform: translateY(-30px) scale(1.3); opacity: 0; } 100%{ transform: none; opacity: 1; } }
+
   /* ===================================================================
      QUERFORMAT (iPad quer) — nutzt die volle Breite.
      min-height:600px zielt auf Tablets, nicht auf iPhone-Querformat.
@@ -665,6 +708,15 @@
     .bcount { max-width: 18cqw; }
     .bpill { width: 6cqh; height: 6cqh; font-size: 3.4cqh; }
     .topping { font-size: 7cqh; }
+    .shslot { width: 20cqh; height: 20cqh; }
+    .shsil { font-size: 14cqh; }
+    .shitem { font-size: 10cqh; }
+    .sitem { font-size: 8cqh; }
+    .sortwrap { justify-content: space-evenly; }
+    .sitems { flex: none; }
+    .sbasket { min-height: 34cqh; }
+    .sblabel { font-size: 4.2cqh; }
+    .sbitems { font-size: 5.4cqh; }
 
     .zootitle { font-size: 8cqh; }
     .zoosub { font-size: 4.4cqh; }
@@ -694,6 +746,14 @@
       <button class="tile" data-mode="bake">
         <span class="ico">🎂</span>
         <span class="txt"><span class="t1">Back-Held</span><br><span class="t2">Back einen Geburtstagskuchen!</span></span>
+      </button>
+      <button class="tile" data-mode="shadow">
+        <span class="ico">🌑</span>
+        <span class="txt"><span class="t1">Schatten-Held</span><br><span class="t2">Welcher Schatten passt?</span></span>
+      </button>
+      <button class="tile" data-mode="sort">
+        <span class="ico">🧺</span>
+        <span class="txt"><span class="t1">Sortier-Held</span><br><span class="t2">Was gehört in welchen Korb?</span></span>
       </button>
       <button class="tile" data-mode="letters">
         <span class="ico">🔤</span>
@@ -2065,6 +2125,8 @@ function startGame(m){
   if (m === "puzzle")   queue = makePuzzleRound();
   if (m === "doctor")   queue = makeDoctorRound();
   if (m === "bake")     queue = makeBakeRound();
+  if (m === "shadow")   queue = makeShadowRound();
+  if (m === "sort")     queue = makeSortRound();
   buildStars(queue.length);
   showScreen("game");
   nextQuestion();
@@ -2111,6 +2173,8 @@ function nextQuestion(){
   if (mode === "puzzle")    renderPuzzle(current);
   if (mode === "doctor")    renderDoctor(current);
   if (mode === "bake")      renderBake(current);
+  if (mode === "shadow")    renderShadow(current);
+  if (mode === "sort")      renderSort(current);
   setTimeout(askAloud, 350);
 }
 
@@ -2131,7 +2195,7 @@ function askAloud(){
   if (mode === "pattern")   speak("Wie geht es weiter?");
   if (mode === "sounds")    speak(current.sound + "! Welches Tier macht das?");
   if (mode === "reading")   speak("Welches Bild passt zu dem Wort?");
-  if ((mode === "puzzle" || mode === "doctor" || mode === "bake") && stepSay) speak(stepSay);
+  if (["puzzle","doctor","bake","shadow","sort"].indexOf(mode) !== -1 && stepSay) speak(stepSay);
 }
 
 /* ---------- Buchstaben-Detektiv ---------- */
@@ -3972,6 +4036,187 @@ function renderBake(item){
   setPhase("top");
 }
 
+/* ===================================================================
+   🌑 SCHATTEN-HELD — jedes Bild auf seinen Schatten ziehen
+   =================================================================== */
+const SHADOW_SETS = [
+  [ { e:"🐕", n:"Hund", a:"der" }, { e:"🐈", n:"Katze", a:"die" }, { e:"🐎", n:"Pferd", a:"das" },
+    { e:"🐄", n:"Kuh", a:"die" }, { e:"🐖", n:"Schwein", a:"das" }, { e:"🐑", n:"Schaf", a:"das" },
+    { e:"🐘", n:"Elefant", a:"der" }, { e:"🦒", n:"Giraffe", a:"die" }, { e:"🐪", n:"Kamel", a:"das" },
+    { e:"🐢", n:"Schildkröte", a:"die" }, { e:"🐇", n:"Hase", a:"der" }, { e:"🐓", n:"Hahn", a:"der" },
+    { e:"🦆", n:"Ente", a:"die" }, { e:"🐊", n:"Krokodil", a:"das" }, { e:"🦔", n:"Igel", a:"der" },
+    { e:"🐌", n:"Schnecke", a:"die" } ],
+  [ { e:"🚗", n:"Auto", a:"das" }, { e:"🚲", n:"Fahrrad", a:"das" }, { e:"✈️", n:"Flugzeug", a:"das" },
+    { e:"🚂", n:"Zug", a:"der" }, { e:"⛵", n:"Segelboot", a:"das" }, { e:"🚁", n:"Hubschrauber", a:"der" },
+    { e:"🚜", n:"Traktor", a:"der" }, { e:"🚀", n:"Rakete", a:"die" }, { e:"🛴", n:"Roller", a:"der" },
+    { e:"🚌", n:"Bus", a:"der" } ],
+  [ { e:"🍌", n:"Banane", a:"die" }, { e:"🍎", n:"Apfel", a:"der" }, { e:"🍐", n:"Birne", a:"die" },
+    { e:"🥕", n:"Karotte", a:"die" }, { e:"🍓", n:"Erdbeere", a:"die" }, { e:"🍉", n:"Melone", a:"die" },
+    { e:"🥦", n:"Brokkoli", a:"der" }, { e:"🌽", n:"Mais", a:"der" }, { e:"🍄", n:"Pilz", a:"der" },
+    { e:"🍍", n:"Ananas", a:"die" } ],
+  [ { e:"☂️", n:"Regenschirm", a:"der" }, { e:"🔑", n:"Schlüssel", a:"der" }, { e:"✂️", n:"Schere", a:"die" },
+    { e:"🎸", n:"Gitarre", a:"die" }, { e:"🎈", n:"Luftballon", a:"der" }, { e:"⭐", n:"Stern", a:"der" },
+    { e:"❤️", n:"Herz", a:"das" }, { e:"🌙", n:"Mond", a:"der" }, { e:"👟", n:"Schuh", a:"der" },
+    { e:"🎩", n:"Hut", a:"der" }, { e:"🔨", n:"Hammer", a:"der" }, { e:"🪁", n:"Drachen", a:"der" } ],
+];
+const SHADOW_COUNTS = [2, 3, 3, 4, 4];       // so viele Schatten je Bild der Runde
+function makeShadowRound(){
+  return SHADOW_COUNTS.map(n => shuffle(pick(SHADOW_SETS)).slice(0, n));
+}
+function renderShadow(items){
+  el.ask.innerHTML = `Welcher Schatten passt?<span class="hint">Zieh jedes Bild auf seinen Schatten!</span>`;
+  stepSay = "Welcher Schatten passt? Zieh jedes Bild auf seinen Schatten!";
+  const wrap = document.createElement("div"); wrap.className = "shwrap";
+  const board = document.createElement("div"); board.className = "shboard";
+  const tray = document.createElement("div"); tray.className = "shtray";
+  const slots = items.map((it, k) => {
+    const s = document.createElement("div"); s.className = "shslot";
+    s.innerHTML = `<span class="shsil">${it.e}</span>`;
+    return s;
+  });
+  shuffle(slots).forEach(s => board.appendChild(s));   // Schatten in anderer Reihenfolge als die Bilder
+  wrap.appendChild(board); wrap.appendChild(tray);
+  el.content.appendChild(wrap);
+
+  let done = 0;
+  shuffle(items.map((it, k) => ({ it, k }))).forEach(({ it, k }) => {
+    const b = document.createElement("div"); b.className = "shitem"; b.textContent = it.e;
+    tray.appendChild(b);
+    makeDraggable(b, {
+      hideSrc: true,
+      drop: (x, y) => {
+        const hit = slots.findIndex(s => !s.classList.contains("done") && rectHas(s.getBoundingClientRect(), x, y, 10));
+        if (hit === k){
+          slots[k].classList.add("done");
+          b.remove(); playPop(); done++;
+          if (done === items.length){
+            score++; lightStars(); cheerMascot(); playCheer(); confettiBurst();
+            sayThen(cap(it.a) + " " + it.n + "! Alle Schatten gefunden. Super!", nextQuestion, 5500);
+          } else {
+            speak(cap(it.a) + " " + it.n + "!");
+          }
+          return true;
+        }
+        if (hit !== -1){
+          playBoing();
+          speak("Hmm, das ist nicht " + (it.a === "die" ? "ihr" : "sein") + " Schatten. Schau nochmal genau!");
+          // nach einem Fehlversuch leuchtet der richtige Schatten kurz auf
+          slots[k].classList.remove("glow"); void slots[k].offsetWidth; slots[k].classList.add("glow");
+        }
+        return false;
+      },
+    });
+  });
+}
+
+/* ===================================================================
+   🧺 SORTIER-HELD — Sachen in den richtigen Korb sortieren
+   =================================================================== */
+function derX(x){ return cap(x.a) + " " + x.n; }
+const SORT_SETS = [
+  { ask:"Rot oder gelb?", intro:"Sortiere nach Farben! Rote Sachen in den roten Korb, gelbe Sachen in den gelben Korb.",
+    A:{ label:"Rot", icon:"🔴", bg:"#e8453c", say: x => `${derX(x)} ist rot!` },
+    B:{ label:"Gelb", icon:"🟡", bg:"#f5b800", say: x => `${derX(x)} ist gelb!` },
+    a:[ {e:"🍎",n:"Apfel",a:"der"},{e:"🍓",n:"Erdbeere",a:"die"},{e:"🍒",n:"Kirsche",a:"die"},{e:"🌹",n:"Rose",a:"die"},
+        {e:"🚒",n:"Feuerwehrauto",a:"das"},{e:"🍅",n:"Tomate",a:"die"},{e:"🐞",n:"Marienkäfer",a:"der"} ],
+    b:[ {e:"🍌",n:"Banane",a:"die"},{e:"🌻",n:"Sonnenblume",a:"die"},{e:"⭐",n:"Stern",a:"der"},{e:"🍋",n:"Zitrone",a:"die"},
+        {e:"🐥",n:"Küken",a:"das"},{e:"🧀",n:"Käse",a:"der"},{e:"🚕",n:"Taxi",a:"das"} ] },
+  { ask:"Blau oder grün?", intro:"Sortiere nach Farben! Blaue Sachen in den blauen Korb, grüne Sachen in den grünen Korb.",
+    A:{ label:"Blau", icon:"🔵", bg:"#2f7fe0", say: x => `${derX(x)} ist blau!` },
+    B:{ label:"Grün", icon:"🟢", bg:"#3aa34a", say: x => `${derX(x)} ist grün!` },
+    a:[ {e:"🐳",n:"Wal",a:"der"},{e:"🦋",n:"Schmetterling",a:"der"},{e:"🧢",n:"Mütze",a:"die"},{e:"👖",n:"Hose",a:"die"},
+        {e:"💧",n:"Wassertropfen",a:"der"},{e:"🚙",n:"Auto",a:"das"} ],
+    b:[ {e:"🐸",n:"Frosch",a:"der"},{e:"🥦",n:"Brokkoli",a:"der"},{e:"🍀",n:"Kleeblatt",a:"das"},{e:"🌵",n:"Kaktus",a:"der"},
+        {e:"🥒",n:"Gurke",a:"die"},{e:"🐢",n:"Schildkröte",a:"die"},{e:"🦖",n:"Dino",a:"der"} ] },
+  { ask:"Obst oder Gemüse?", intro:"Obst oder Gemüse? Sortiere alles in den richtigen Korb!",
+    A:{ label:"Obst", icon:"🍎", say: x => `${derX(x)} ist Obst!` },
+    B:{ label:"Gemüse", icon:"🥕", say: x => `${derX(x)} ist Gemüse!` },
+    a:[ {e:"🍌",n:"Banane",a:"die"},{e:"🍐",n:"Birne",a:"die"},{e:"🍓",n:"Erdbeere",a:"die"},{e:"🍒",n:"Kirsche",a:"die"},
+        {e:"🍑",n:"Pfirsich",a:"der"},{e:"🍉",n:"Melone",a:"die"},{e:"🍍",n:"Ananas",a:"die"},{e:"🥝",n:"Kiwi",a:"die"} ],
+    b:[ {e:"🥦",n:"Brokkoli",a:"der"},{e:"🥒",n:"Gurke",a:"die"},{e:"🌽",n:"Mais",a:"der"},{e:"🥔",n:"Kartoffel",a:"die"},
+        {e:"🧅",n:"Zwiebel",a:"die"},{e:"🫑",n:"Paprika",a:"die"},{e:"🍆",n:"Aubergine",a:"die"} ] },
+  { ask:"Wasser oder Land?", intro:"Wer lebt im Wasser, wer lebt an Land? Sortiere die Tiere!",
+    A:{ label:"Wasser", icon:"🌊", bg:"#1f8fd6", say: x => `${derX(x)} lebt im Wasser!` },
+    B:{ label:"Land", icon:"🌳", bg:"#5a9e2f", say: x => `${derX(x)} lebt an Land!` },
+    a:[ {e:"🐟",n:"Fisch",a:"der"},{e:"🐙",n:"Krake",a:"der"},{e:"🐬",n:"Delfin",a:"der"},{e:"🦀",n:"Krebs",a:"der"},
+        {e:"🐳",n:"Wal",a:"der"},{e:"🦈",n:"Hai",a:"der"},{e:"🐡",n:"Kugelfisch",a:"der"} ],
+    b:[ {e:"🐄",n:"Kuh",a:"die"},{e:"🐎",n:"Pferd",a:"das"},{e:"🐑",n:"Schaf",a:"das"},{e:"🐖",n:"Schwein",a:"das"},
+        {e:"🐕",n:"Hund",a:"der"},{e:"🐘",n:"Elefant",a:"der"},{e:"🦒",n:"Giraffe",a:"die"} ] },
+  { ask:"Fliegt es?", intro:"Was kann fliegen, und was bleibt auf dem Boden? Sortiere!",
+    A:{ label:"Fliegt", icon:"☁️", bg:"#6fb8f0", say: x => `${derX(x)} kann fliegen!` },
+    B:{ label:"Boden", icon:"🌱", bg:"#8a6a3a", say: x => `${derX(x)} bleibt auf dem Boden!` },
+    a:[ {e:"🐦",n:"Vogel",a:"der"},{e:"🦋",n:"Schmetterling",a:"der"},{e:"🐝",n:"Biene",a:"die"},{e:"✈️",n:"Flugzeug",a:"das"},
+        {e:"🦅",n:"Adler",a:"der"},{e:"🦉",n:"Eule",a:"die"},{e:"🚁",n:"Hubschrauber",a:"der"} ],
+    b:[ {e:"🐢",n:"Schildkröte",a:"die"},{e:"🐌",n:"Schnecke",a:"die"},{e:"🐘",n:"Elefant",a:"der"},{e:"🚗",n:"Auto",a:"das"},
+        {e:"🐄",n:"Kuh",a:"die"},{e:"🚜",n:"Traktor",a:"der"},{e:"🐇",n:"Hase",a:"der"} ] },
+  { ask:"Kalt oder warm?", intro:"Was ist kalt, was ist warm? Sortiere!",
+    A:{ label:"Kalt", icon:"❄️", bg:"#7fc4ee", say: x => `${derX(x)} ist kalt!` },
+    B:{ label:"Warm", icon:"☀️", bg:"#f08a24", say: x => `${derX(x)} ist warm!` },
+    a:[ {e:"⛄",n:"Schneemann",a:"der"},{e:"🧊",n:"Eiswürfel",a:"der"},{e:"🍦",n:"Eis",a:"das"},{e:"🐧",n:"Pinguin",a:"der"},
+        {e:"❄️",n:"Schneeflocke",a:"die"} ],
+    b:[ {e:"☀️",n:"Sonne",a:"die"},{e:"🔥",n:"Feuer",a:"das"},{e:"☕",n:"Tee",a:"der"},{e:"🌋",n:"Vulkan",a:"der"},
+        {e:"🍲",n:"Suppe",a:"die"} ] },
+];
+function makeSortRound(){
+  return shuffle(SORT_SETS).slice(0, 4).map((set, k) => {
+    const n = k < 2 ? 3 : 4;                                   // 6, später 8 Sachen
+    const items = shuffle(
+      shuffle(set.a).slice(0, n).map(x => ({ ...x, side:"A" }))
+        .concat(shuffle(set.b).slice(0, n).map(x => ({ ...x, side:"B" })))
+    );
+    return { set, items };
+  });
+}
+function renderSort(item){
+  const { set, items } = item;
+  el.ask.innerHTML = `${set.ask}<span class="hint">Zieh alles in den richtigen Korb!</span>`;
+  stepSay = set.intro;
+  const wrap = document.createElement("div"); wrap.className = "sortwrap";
+  const pile = document.createElement("div"); pile.className = "sitems";
+  const row = document.createElement("div"); row.className = "sbaskets";
+  const baskets = {};
+  ["A", "B"].forEach(side => {
+    const c = set[side];
+    const bk = document.createElement("div"); bk.className = "sbasket";
+    if (c.bg) bk.style.background = c.bg;
+    bk.innerHTML = `<div class="sblabel"><span class="sbicon">${c.icon}</span> ${c.label}</div><div class="sbitems"></div>`;
+    row.appendChild(bk); baskets[side] = bk;
+  });
+  wrap.appendChild(pile); wrap.appendChild(row);
+  el.content.appendChild(wrap);
+
+  let left = items.length;
+  items.forEach(it => {
+    const b = document.createElement("div"); b.className = "sitem"; b.textContent = it.e;
+    pile.appendChild(b);
+    makeDraggable(b, {
+      hideSrc: true,
+      drop: (x, y) => {
+        const side = ["A", "B"].find(s => rectHas(baskets[s].getBoundingClientRect(), x, y, 8));
+        if (!side) return false;
+        const bk = baskets[side];
+        if (side === it.side){
+          const s = document.createElement("span"); s.textContent = it.e;
+          bk.querySelector(".sbitems").appendChild(s);
+          bk.classList.remove("happy"); void bk.offsetWidth; bk.classList.add("happy");
+          b.remove(); playPop(); left--;
+          if (left === 0){
+            score++; lightStars(); cheerMascot(); playCheer(); confettiBurst();
+            sayThen(set[side].say(it) + " Alles sortiert. Toll gemacht!", nextQuestion, 6000);
+          } else {
+            speak(set[side].say(it));
+          }
+          return true;
+        }
+        playBoing();
+        bk.classList.remove("no"); void bk.offsetWidth; bk.classList.add("no");
+        speak(`Hmm, ${derX(it)} passt nicht zu ${set[side].label}. Probier den anderen Korb!`);
+        return false;
+      },
+    });
+  });
+}
+
 /* ---------- Farben & Formen (Englisch) ---------- */
 function renderShapes(item){
   let opts;
@@ -4450,6 +4695,7 @@ const STAT_GAMES = [
   ["english","🇬🇧 Englisch"],["swedish","🇸🇪 Schwedisch"],["shapes","🔶 Farben/Formen"],["sounds","🔊 Geräusche"],["memory","🃏 Memory"],
   ["maze","🌀 Labyrinth"],["mazexl","🧭 Großes Labyrinth"],["walk","🕹️ Irrgarten"],["search","🔍 Suchen"],
   ["puzzle","🖼️ Puzzle"],["doctor","🩺 Tier-Doktor"],["bake","🎂 Backen"],
+  ["shadow","🌑 Schatten"],["sort","🧺 Sortieren"],
 ];
 
 let alarmFired = false;
@@ -4599,6 +4845,8 @@ function winRound(){
               : mode === "puzzle" ? "Puzzle-Held"
               : mode === "doctor" ? "Tier-Doktor"
               : mode === "bake" ? "Back-Held"
+              : mode === "shadow" ? "Schatten-Held"
+              : mode === "sort" ? "Sortier-Held"
               : "Lern-Held";
   el.winText.innerHTML = `Super gemacht!<br>Du bist ein<br>${title}! 🌟`;
   statRound(mode, score);   // Eltern-Statistik: Runde + Sterne

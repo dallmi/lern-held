@@ -41,9 +41,12 @@ final class LernHeldUITests: XCTestCase {
         attachScreenshot(named: "3-Back-Held")
         goHome(web)
 
-        // Ein klassisches Spiel auf Seite 2 (über den Weiter-Pfeil)
-        web.buttons["Nächste Seite"].tap()
+        // Ein klassisches Spiel weiter hinten im Menü (über den Weiter-Pfeil blättern)
         let counting = web.buttons.matching(NSPredicate(format: "label CONTAINS 'Zähl-Held'")).firstMatch
+        for _ in 0..<8 where !(counting.exists && counting.isHittable) {
+            web.buttons["Nächste Seite"].tap()
+            sleep(1)
+        }
         waitUntilHittable(counting)
         counting.tap()
         let question = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Wie viele'")).firstMatch

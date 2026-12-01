@@ -48,6 +48,8 @@ Ursprünglich gebaut für meinen 4-jährigen Sohn.
 - 🖼️ **Puzzle-Held** – Tier-Bilder aus 4, 6 und 9 Teilen mit dem Finger zusammensetzen
 - 🩺 **Tier-Doktor** – kranke Tiere mit Schwamm, Pflaster, Thermometer & Co. verarzten
 - 🎂 **Back-Held** – Geburtstagskuchen backen: Belag zählen, Kerzen stecken, auspusten
+- 🌑 **Schatten-Held** – Tiere, Fahrzeuge, Obst und Sachen auf ihren Schatten ziehen
+- 🧺 **Sortier-Held** – in den richtigen Korb sortieren: Farben, Obst/Gemüse, Wasser/Land, fliegt/Boden, kalt/warm
 
 **Labyrinthe & Geschick**
 - 🌀 **Labyrinth-Held** – das Tier mit dem Finger durchs Labyrinth zum Futter führen
