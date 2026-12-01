@@ -50,6 +50,8 @@ Ursprünglich gebaut für meinen 4-jährigen Sohn.
 - 🎂 **Back-Held** – Geburtstagskuchen backen: Belag zählen, Kerzen stecken, auspusten
 - 🌑 **Schatten-Held** – Tiere, Fahrzeuge, Obst und Sachen auf ihren Schatten ziehen
 - 🧺 **Sortier-Held** – in den richtigen Korb sortieren: Farben, Obst/Gemüse, Wasser/Land, fliegt/Boden, kalt/warm
+- 🎈 **Ballon-Held** – den Ballon mit der richtigen Zahl oder dem richtigen Buchstaben platzen lassen, Ballons zählen
+- 🎵 **Musik-Held** – Xylophon: Melodien nachspielen und „Alle meine Entchen“ oder „Hänschen klein“ mitspielen
 
 **Labyrinthe & Geschick**
 - 🌀 **Labyrinth-Held** – das Tier mit dem Finger durchs Labyrinth zum Futter führen

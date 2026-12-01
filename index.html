@@ -93,6 +93,10 @@
   .tile[data-mode="bake"]     { background: linear-gradient(135deg,#ff7eb3 0%,#c94fd6 100%); }
   .tile[data-mode="shadow"]   { background: linear-gradient(135deg,#6a7fa8 0%,#2c3a5c 100%); }
   .tile[data-mode="sort"]     { background: linear-gradient(135deg,#f2a654 0%,#b8692a 100%); }
+  .tile[data-mode="balloon"]  { background: linear-gradient(135deg,#4fc3f7 0%,#ff6fb5 100%); }
+  .tile[data-mode="music"]    { background: linear-gradient(135deg,#9d6bff 0%,#ff5e7e 100%); }
+  .tile[data-mode="balloon"] .ico { animation-delay: .5s; }
+  .tile[data-mode="music"] .ico   { animation-delay: 1.3s; }
   .tile[data-mode="shadow"] .ico { animation-delay: 1.1s; }
   .tile[data-mode="sort"] .ico   { animation-delay: 1.5s; }
   .tile[data-mode="doctor"] .ico { animation-delay: .3s; }
@@ -628,6 +632,51 @@
   .sbitems span { animation: tdropin .35s ease; }
   @keyframes tdropin { 0%{ transform: translateY(-30px) scale(1.3); opacity: 0; } 100%{ transform: none; opacity: 1; } }
 
+  /* Ballon-Held */
+  .sky { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
+  .balloon { position: absolute; top: 100%; width: min(21cqw, 12cqh); aspect-ratio: 60 / 90; margin-left: calc(min(21cqw, 12cqh) / -2);
+             animation: rise var(--dur, 11s) linear var(--delay, 0s) infinite; cursor: pointer; touch-action: manipulation; }
+  .balloon .bwrap { position: absolute; inset: 0; animation: sway 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .balloon svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .balloon .blabel { position: absolute; left: 0; right: 0; top: 33%; transform: translateY(-50%); text-align: center;
+                     font-size: min(10.5cqw, 6cqh); font-weight: 800; color: #fff; pointer-events: none;
+                     text-shadow: 0 2px 0 rgba(0,0,0,.28); line-height: 1; }
+  .balloon.nope .bwrap { animation: shake .45s ease; }
+  @keyframes rise { from { top: 100%; } to { top: -32%; } }
+  @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+  .boom { position: absolute; transform: translate(-50%,-50%); font-size: min(16cqw, 9cqh); pointer-events: none;
+          animation: boom .5s ease-out forwards; }
+  @keyframes boom { 0%{ transform: translate(-50%,-50%) scale(.4); opacity: 1; } 100%{ transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
+  .bcounter { position: absolute; left: 50%; bottom: 2cqh; transform: translateX(-50%); z-index: 2; }
+
+  /* Musik-Held */
+  .musicwrap { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center;
+               justify-content: space-evenly; gap: 1.5cqh; }
+  .songtitle { font-size: min(6.4cqw, 3.8cqh); font-weight: 800; text-shadow: 0 3px 0 rgba(0,0,0,.2); min-height: 1.2em; text-align: center; }
+  .xylo { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.6cqw;
+          width: min(96cqw, 100%); height: min(62cqw, 36cqh); padding: 0 2cqw; }
+  .xylo::before, .xylo::after { content: ""; position: absolute; left: 0; right: 0; height: 7%; border-radius: 99px;
+          background: linear-gradient(#a8703c, #7a4a22); box-shadow: 0 3px 0 rgba(0,0,0,.25); z-index: 0; }
+  .xylo::before { top: 24%; transform: rotate(-3.5deg); }
+  .xylo::after  { bottom: 24%; transform: rotate(3.5deg); }
+  .xbar { position: relative; z-index: 1; flex: 1; max-width: 70px; border-radius: 12px; cursor: pointer; touch-action: manipulation;
+          box-shadow: inset 0 -6px 0 rgba(0,0,0,.18), 0 5px 0 rgba(0,0,0,.22), 0 8px 12px rgba(0,0,0,.2);
+          transition: transform .08s, filter .15s; }
+  .xbar::before, .xbar::after { content: ""; position: absolute; left: 50%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+          transform: translateX(-50%); background: radial-gradient(circle at 35% 35%, #fff, #9aa4ad); }
+  .xbar::before { top: 9%; }
+  .xbar::after { bottom: 9%; }
+  .xbar.hit { transform: translateY(4px) scale(.97); filter: brightness(1.25); }
+  .xbar.lit { filter: brightness(1.35); box-shadow: 0 0 0 5px #fff, 0 0 22px 8px rgba(255,255,255,.9); }
+  .xbar.next { animation: barpulse .8s ease-in-out infinite; }
+  @keyframes barpulse { 0%,100%{ box-shadow: 0 0 0 3px #fff, 0 5px 0 rgba(0,0,0,.22); } 50%{ box-shadow: 0 0 0 7px #ffe34d, 0 0 22px 6px rgba(255,227,77,.9); } }
+  .note { position: absolute; left: 50%; top: 10%; font-size: min(7cqw, 4cqh); pointer-events: none;
+          animation: noteup 1s ease-out forwards; }
+  @keyframes noteup { 0%{ opacity: 1; transform: translate(-50%, 0); } 100%{ opacity: 0; transform: translate(-50%, -70px) rotate(20deg); } }
+  .mdots { display: flex; gap: 1.6cqw; min-height: min(6cqw, 3.4cqh); flex-wrap: wrap; justify-content: center; max-width: 90cqw; }
+  .mdot { width: min(6cqw, 3.4cqh); height: min(6cqw, 3.4cqh); border-radius: 50%; background: rgba(255,255,255,.45); }
+  .mdot.on { background: #ffe34d; box-shadow: 0 0 0 2px #fff; animation: pop .3s ease; }
+
   /* ===================================================================
      QUERFORMAT (iPad quer) — nutzt die volle Breite.
      min-height:600px zielt auf Tablets, nicht auf iPhone-Querformat.
@@ -648,6 +697,7 @@
     #game .prompt { grid-area: prompt; flex-direction: column; justify-content: center;
                     gap: 1.6cqh; padding: 0 2.5cqw; margin: 0; height: 100%; }
     #game .content { grid-area: content; padding-top: 1cqh; }
+    #game .content:has(.sky) { align-self: stretch; min-height: 0; }   /* Ballon-Himmel braucht die volle Höhe */
     .mascot { width: 13cqh; height: 13cqh; }
 
     /* Größen an die HÖHE koppeln (cqh statt cqw) – sonst wird quer alles riesig.
@@ -717,6 +767,10 @@
     .sbasket { min-height: 34cqh; }
     .sblabel { font-size: 4.2cqh; }
     .sbitems { font-size: 5.4cqh; }
+    .balloon { width: 14cqh; margin-left: -7cqh; }
+    .balloon .blabel { font-size: 7cqh; }
+    .xylo { height: 50cqh; width: 60cqw; }
+    .songtitle { font-size: 5cqh; }
 
     .zootitle { font-size: 8cqh; }
     .zoosub { font-size: 4.4cqh; }
@@ -754,6 +808,14 @@
       <button class="tile" data-mode="sort">
         <span class="ico">🧺</span>
         <span class="txt"><span class="t1">Sortier-Held</span><br><span class="t2">Was gehört in welchen Korb?</span></span>
+      </button>
+      <button class="tile" data-mode="balloon">
+        <span class="ico">🎈</span>
+        <span class="txt"><span class="t1">Ballon-Held</span><br><span class="t2">Lass den richtigen Ballon platzen!</span></span>
+      </button>
+      <button class="tile" data-mode="music">
+        <span class="ico">🎵</span>
+        <span class="txt"><span class="t1">Musik-Held</span><br><span class="t2">Spiel Xylophon &amp; Kinderlieder!</span></span>
       </button>
       <button class="tile" data-mode="letters">
         <span class="ico">🔤</span>
@@ -2127,6 +2189,8 @@ function startGame(m){
   if (m === "bake")     queue = makeBakeRound();
   if (m === "shadow")   queue = makeShadowRound();
   if (m === "sort")     queue = makeSortRound();
+  if (m === "balloon")  queue = makeBalloonRound();
+  if (m === "music")    queue = makeMusicRound();
   buildStars(queue.length);
   showScreen("game");
   nextQuestion();
@@ -2175,6 +2239,8 @@ function nextQuestion(){
   if (mode === "bake")      renderBake(current);
   if (mode === "shadow")    renderShadow(current);
   if (mode === "sort")      renderSort(current);
+  if (mode === "balloon")   renderBalloon(current);
+  if (mode === "music")     renderMusic(current);
   setTimeout(askAloud, 350);
 }
 
@@ -2195,7 +2261,7 @@ function askAloud(){
   if (mode === "pattern")   speak("Wie geht es weiter?");
   if (mode === "sounds")    speak(current.sound + "! Welches Tier macht das?");
   if (mode === "reading")   speak("Welches Bild passt zu dem Wort?");
-  if (["puzzle","doctor","bake","shadow","sort"].indexOf(mode) !== -1 && stepSay) speak(stepSay);
+  if (["puzzle","doctor","bake","shadow","sort","balloon","music"].indexOf(mode) !== -1 && stepSay) speak(stepSay);
 }
 
 /* ---------- Buchstaben-Detektiv ---------- */
@@ -4217,6 +4283,218 @@ function renderSort(item){
   });
 }
 
+/* ===================================================================
+   🎈 BALLON-HELD — den richtigen Ballon platzen lassen
+   =================================================================== */
+const BALLOON_COLORS = ["#ff5252","#ffb300","#43b047","#3a9bdc","#b14aff","#ff6fb5","#ff8a3c","#19c2e6"];
+/* Ablauf einer Runde: Zahl, Buchstabe, Zählen – zweimal, beim zweiten Mal etwas schwerer */
+function makeBalloonRound(){
+  const lettersPool = shuffle(ALPHA);
+  return [
+    { kind:"num",    target: randInt(1, 5),  max: 5 },
+    { kind:"letter", target: lettersPool[0] },
+    { kind:"count",  target: randInt(2, 3) },
+    { kind:"num",    target: randInt(1, 10), max: 10 },
+    { kind:"letter", target: lettersPool[1] },
+    { kind:"count",  target: randInt(4, 5) },
+  ];
+}
+function balloonSVG(col){
+  return `<svg viewBox="0 0 60 90"><path d="M30,90 C26,82 34,76 30,68 C27,62 31,64 30,63" fill="none" stroke="#5d6b75" stroke-width="1.6"/>
+    <path d="M27,61 L33,61 L30,65 Z" fill="${col}"/>
+    <ellipse cx="30" cy="31" rx="26" ry="30" fill="${col}"/>
+    <ellipse cx="20" cy="18" rx="5.5" ry="10" fill="#fff" opacity=".38" transform="rotate(25 20 18)"/></svg>`;
+}
+function renderBalloon(task){
+  const sky = document.createElement("div"); sky.className = "sky";
+  el.content.appendChild(sky);
+  const n = task.kind === "count" ? 6 : 5;
+  let labels = [];
+  if (task.kind === "num"){
+    const pool = shuffle([...Array(task.max).keys()].map(i => i + 1).filter(v => v !== task.target));
+    labels = shuffle([task.target].concat(pool.slice(0, n - 1)));
+  } else if (task.kind === "letter"){
+    labels = shuffle([task.target].concat(shuffle(ALPHA.filter(l => l !== task.target)).slice(0, n - 1)));
+  } else {
+    labels = Array(n).fill("");
+  }
+  const what = task.kind === "num" ? "die " + task.target : "das " + task.target;
+  if (task.kind === "count"){
+    el.ask.innerHTML = `Lass <b>${task.target}</b> Ballons platzen!`;
+    stepSay = `Lass ${task.target} Ballons platzen! Wir zählen mit.`;
+  } else {
+    el.ask.innerHTML = `Lass <b>${task.target}</b> platzen!`;
+    stepSay = `Lass ${what} platzen!`;
+  }
+  let popped = 0, finished = false;
+  const dots = document.createElement("div"); dots.className = "mdots bcounter";
+  if (task.kind === "count"){
+    for (let i = 0; i < task.target; i++){ const d = document.createElement("span"); d.className = "mdot"; dots.appendChild(d); }
+    sky.appendChild(dots);
+  }
+
+  function spawn(lane, label, fresh){
+    const b = document.createElement("div"); b.className = "balloon";
+    const col = BALLOON_COLORS[(lane + randInt(0, 7)) % BALLOON_COLORS.length];
+    const dur = 9 + Math.random() * 4;                    // langsam: 9–13 s von unten nach oben
+    b.style.left = ((lane + 0.5) / n * 100 + (Math.random() * 6 - 3)) + "%";
+    b.style.setProperty("--dur", dur.toFixed(2) + "s");
+    // beim Start schon über den Himmel verteilt, neue Ballons kommen von unten
+    b.style.setProperty("--delay", fresh ? "0s" : (-(dur * (0.12 + Math.random() * 0.6))).toFixed(2) + "s");
+    b.innerHTML = `<div class="bwrap">${balloonSVG(col)}<span class="blabel">${label}</span></div>`;
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); initAudio(); primeSpeech(); tapBalloon(b, lane, label); });
+    sky.appendChild(b);
+  }
+  labels.forEach((lab, lane) => spawn(lane, lab, false));
+
+  function boom(b){
+    const r = b.getBoundingClientRect(), sr = sky.getBoundingClientRect();
+    const x = r.left + r.width / 2 - sr.left, y = r.top + r.height * 0.33 - sr.top;
+    const fx = document.createElement("span"); fx.className = "boom"; fx.textContent = "💥";
+    fx.style.left = x + "px"; fx.style.top = y + "px";
+    sky.appendChild(fx); setTimeout(() => fx.remove(), 520);
+    b.remove(); playPopBalloon();
+  }
+  function tapBalloon(b, lane, label){
+    if (finished) return;
+    if (task.kind === "count"){
+      boom(b); popped++;
+      dots.children[popped - 1].classList.add("on");
+      later(() => { if (!finished) spawn(lane, "", true); }, 600);   // neuer Ballon von unten
+      if (popped === task.target){
+        finished = true;
+        score++; lightStars(); cheerMascot(); playCheer(); confettiBurst();
+        sayThen(`${popped}! Genau ${task.target} Ballons. Super gezählt!`, nextQuestion, 5000);
+      } else {
+        speak(String(popped));
+      }
+      return;
+    }
+    if (String(label) === String(task.target)){
+      finished = true;
+      boom(b);
+      score++; lightStars(); cheerMascot(); playCheer(); confettiBurst();
+      sayThen(`Peng! Das war ${what}!`, nextQuestion, 4500);
+    } else {
+      statWrong(mode);
+      b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope");
+      playBoing();
+      speak(`Das ist ${task.kind === "num" ? "die " + label : "das " + label}. Such ${what}!`);
+    }
+  }
+}
+function playPopBalloon(){ tone(900, 0, 0.05, "square", 0.12); tone(300, 0.02, 0.09, "triangle", 0.18); tone(1400, 0.04, 0.05, "sine", 0.08); }
+
+/* ===================================================================
+   🎵 MUSIK-HELD — Xylophon: Melodien nachspielen & ein Kinderlied spielen
+   =================================================================== */
+const XYLO = [
+  { f:523.25, c:"#e8453c" }, { f:587.33, c:"#ff8f1c" }, { f:659.25, c:"#ffd23f" }, { f:698.46, c:"#43b047" },
+  { f:783.99, c:"#19b5a5" }, { f:880.00, c:"#3a8fdc" }, { f:987.77, c:"#7b5de5" }, { f:1046.5, c:"#ff6fb5" },
+];
+/* Gemeinfreie Kinderlieder (Tonleiter-Stufen 0 = C … 7 = hohes C) */
+const SONGS = [
+  { name:"🦆 Alle meine Entchen", notes:[0,1,2,3,4,4, 5,5,5,5,4, 5,5,5,5,4, 3,3,3,3,2,2, 1,1,1,1,0] },
+  { name:"👦 Hänschen klein",     notes:[4,2,2, 3,1,1, 0,1,2,3,4,4,4] },
+];
+function playXylo(i, at){
+  tone(XYLO[i].f, at || 0, 0.7, "sine", 0.32);
+  tone(XYLO[i].f * 4, at || 0, 0.06, "sine", 0.07);         // heller Schlägel-Anschlag
+}
+function makeMusicRound(){
+  const mel = (len, top) => {                                 // Zufallsmelodie ohne direkte Wiederholung
+    const m = []; while (m.length < len){ const x = randInt(0, top); if (x !== m[m.length - 1]) m.push(x); } return m;
+  };
+  return [
+    { kind:"echo", notes: mel(2, 4) }, { kind:"echo", notes: mel(3, 4) },
+    { kind:"echo", notes: mel(3, 7) }, { kind:"echo", notes: mel(4, 7) },
+    { kind:"song", song: pick(SONGS) },
+  ];
+}
+function renderMusic(task){
+  const wrap = document.createElement("div"); wrap.className = "musicwrap";
+  const title = document.createElement("div"); title.className = "songtitle";
+  const xylo = document.createElement("div"); xylo.className = "xylo";
+  const dots = document.createElement("div"); dots.className = "mdots";
+  wrap.appendChild(title); wrap.appendChild(xylo); wrap.appendChild(dots);
+  el.content.appendChild(wrap);
+
+  const bars = XYLO.map((x, i) => {
+    const b = document.createElement("div"); b.className = "xbar";
+    b.style.background = x.c; b.style.height = (100 - i * 6) + "%";
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); initAudio(); primeSpeech(); tapBar(i); });
+    xylo.appendChild(b); return b;
+  });
+  const notes = task.kind === "song" ? task.song.notes : task.notes;
+  notes.forEach(() => { const d = document.createElement("span"); d.className = "mdot"; dots.appendChild(d); });
+
+  let pos = 0, listening = false, done = false;
+  function flash(i, cls, ms){ bars[i].classList.add(cls); setTimeout(() => bars[i].classList.remove(cls), ms); }
+  function noteFx(i){
+    const n = document.createElement("span"); n.className = "note"; n.textContent = pick(["🎵","🎶"]);
+    bars[i].appendChild(n); setTimeout(() => n.remove(), 1000);
+  }
+  function setDots(k){ [...dots.children].forEach((d, j) => d.classList.toggle("on", j < k)); }
+
+  /* Vorspielen: Stäbe leuchten nacheinander auf */
+  function demo(){
+    listening = false; pos = 0; setDots(0);
+    el.ask.innerHTML = `Hör gut zu! <span class="askemoji">👂</span>`;
+    const gap = 650;
+    notes.forEach((i, k) => later(() => { playXylo(i); flash(i, "lit", 480); }, 900 + k * gap));
+    later(() => {
+      listening = true;
+      el.ask.innerHTML = `Jetzt du! <span class="askemoji">🎵</span><span class="hint">Spiel die Töne nach</span>`;
+      speak("Jetzt du!");
+    }, 900 + notes.length * gap + 200);
+  }
+  function guideNext(){
+    bars.forEach(b => b.classList.remove("next"));
+    if (pos < notes.length) bars[notes[pos]].classList.add("next");
+  }
+
+  function tapBar(i){
+    playXylo(i); noteFx(i); flash(i, "hit", 120);
+    if (done) return;
+    if (task.kind === "song"){
+      if (i !== notes[pos]) return;                    // andere Töne klingen einfach – zum Ausprobieren
+      pos++; setDots(pos); guideNext();
+      if (pos === notes.length) finish(`Bravo! Du hast ${task.song.name.replace(/^\S+\s/, "")} gespielt!`);
+      return;
+    }
+    if (!listening) return;
+    if (i === notes[pos]){
+      pos++; setDots(pos);
+      if (pos === notes.length) finish(pick(["Toll nachgespielt!", "Super! Genau richtig!", "Bravo, du bist ein Musiker!"]));
+    } else {
+      statWrong(mode); listening = false; playBoing();
+      el.ask.innerHTML = `Hoppla! Hör nochmal zu. <span class="askemoji">👂</span>`;
+      sayThen("Hoppla! Hör nochmal zu.", demo, 3500);
+    }
+  }
+  function finish(text){
+    done = true; listening = false;
+    bars.forEach(b => b.classList.remove("next"));
+    score++; lightStars(); cheerMascot(); confettiBurst();
+    // kleiner Jubel-Lauf über das Xylophon
+    [0,2,4,7].forEach((i, k) => later(() => { playXylo(i); flash(i, "lit", 200); }, k * 110));
+    later(() => sayThen(text, nextQuestion, 5000), 600);
+  }
+
+  if (task.kind === "song"){
+    title.textContent = task.song.name;
+    el.ask.innerHTML = `Spiel das Lied! <span class="hint">Tipp immer den leuchtenden Stab</span>`;
+    stepSay = `Wir spielen ${task.song.name.replace(/^\S+\s/, "")}! Tipp immer auf den Stab, der leuchtet.`;
+    guideNext();
+  } else {
+    title.textContent = "🎵 Spiel nach! 🎵";
+    stepSay = "Hör gut zu und spiel die Melodie nach!";
+    el.ask.innerHTML = `Hör gut zu! <span class="askemoji">👂</span>`;
+    // erst die Ansage (askAloud), dann vorspielen
+    later(demo, 2600);
+  }
+}
+
 /* ---------- Farben & Formen (Englisch) ---------- */
 function renderShapes(item){
   let opts;
@@ -4695,7 +4973,7 @@ const STAT_GAMES = [
   ["english","🇬🇧 Englisch"],["swedish","🇸🇪 Schwedisch"],["shapes","🔶 Farben/Formen"],["sounds","🔊 Geräusche"],["memory","🃏 Memory"],
   ["maze","🌀 Labyrinth"],["mazexl","🧭 Großes Labyrinth"],["walk","🕹️ Irrgarten"],["search","🔍 Suchen"],
   ["puzzle","🖼️ Puzzle"],["doctor","🩺 Tier-Doktor"],["bake","🎂 Backen"],
-  ["shadow","🌑 Schatten"],["sort","🧺 Sortieren"],
+  ["shadow","🌑 Schatten"],["sort","🧺 Sortieren"],["balloon","🎈 Ballons"],["music","🎵 Musik"],
 ];
 
 let alarmFired = false;
@@ -4847,6 +5125,8 @@ function winRound(){
               : mode === "bake" ? "Back-Held"
               : mode === "shadow" ? "Schatten-Held"
               : mode === "sort" ? "Sortier-Held"
+              : mode === "balloon" ? "Ballon-Held"
+              : mode === "music" ? "Musik-Held"
               : "Lern-Held";
   el.winText.innerHTML = `Super gemacht!<br>Du bist ein<br>${title}! 🌟`;
   statRound(mode, score);   // Eltern-Statistik: Runde + Sterne

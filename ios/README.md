@@ -157,6 +157,7 @@ kurz (meist unter einem Tag). Ein TestFlight-Build läuft 90 Tage.
 > • Zahlen & Logik: Zähl-Held, Plus- & Minus-Held, Zahlen malen, Muster-Held
 > • Welt & Sprache: Flaggen, Hauptstädte mit gezeichneten Sehenswürdigkeiten, Englisch, Schwedisch, Farben & Formen
 > • Ziehen & Spielen: Puzzles legen, kranke Tiere verarzten, Geburtstagskuchen backen, Schatten finden und in Körbe sortieren
+> • Ballons & Musik: Zahlen- und Buchstaben-Ballons platzen lassen, Xylophon spielen und Kinderlieder mitspielen
 > • Spaß & Gedächtnis: Tier-Geräusche, Memory, Tiere anmalen, Such-Held (Wimmelbild)
 > • Labyrinthe: drei Varianten vom einfachen bis zum großen Irrgarten
 > • Sammel-Album: jede gewonnene Runde schenkt ein neues Tier für den eigenen Zoo
