@@ -65,6 +65,7 @@ jobs:
           name: ios-screenshots
           path: ios/build/screenshots
           if-no-files-found: ignore
+          retention-days: 1
 
   # ------------------------------------------------------------------
   # Upload zu TestFlight (nur wenn die Tests grün sind).
